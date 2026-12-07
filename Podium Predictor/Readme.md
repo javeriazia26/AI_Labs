@@ -26,9 +26,13 @@ The main objective is to investigate how starting position, recent race performa
 
 ## Dataset and Sources
 
-The historical Formula 1 dataset was imported from **F1DB (Formula 1 Database)**, an open-source project hosted on GitHub.
+The project uses **172 historical race records of Charles Leclerc** covering his Formula 1 career across the seasons included in the dataset.
 
-The collected racing information was also cross-checked against **RacingNews365**, particularly Charles Leclerc's race results, starting positions, and historical statistics.
+The original dataset was imported from **F1DB (Formula 1 Database)**, an open-source Formula 1 database hosted on GitHub. The collected race information was also cross-checked using RacingNews365 to verify historical race results, starting positions, and driver performance statistics.
+
+Each record represents an individual Grand Prix and contains information about Leclerc's previous race performance, recent podium results, circuit history, starting position, and Ferrari's constructor performance.
+
+**Dataset size: 172 race records.**
 
 ### Data Sources
 
@@ -341,22 +345,6 @@ The project follows two separate prediction workflows.
 - **F1DB:** Historical Formula 1 dataset.
 - **RacingNews365:** Verification of racing information and driver statistics.
 - **CSV:** Dataset storage and preparation.
-
-## Dataset and Sources
-
-The project uses **172 historical race records of Charles Leclerc** covering his Formula 1 career across the seasons included in the dataset.
-
-The original dataset was imported from **F1DB (Formula 1 Database)**, an open-source Formula 1 database hosted on GitHub. The collected race information was also cross-checked using RacingNews365 to verify historical race results, starting positions, and driver performance statistics.
-
-Each record represents an individual Grand Prix and contains information about Leclerc's previous race performance, recent podium results, circuit history, starting position, and Ferrari's constructor performance.
-
-**Dataset size: 172 race records.**
-
-### Data Sources
-
-- [F1DB – GitHub](https://github.com/f1db/f1db) — Original historical Formula 1 data.
-- [RacingNews365](https://racingnews365.com/) — Verification of Charles Leclerc's race results and statistics.
-  
 
 ## Project Limitations
 
