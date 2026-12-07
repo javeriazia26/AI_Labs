@@ -183,6 +183,35 @@ DecisionTreeClassifier(
 
 The deployed model uses the original class distribution of the training data. It does not use class weighting (`class_weight="balanced"`).
 
+## Dataset and Source
+
+Jirzo's machine-learning model is trained using the publicly available **Risk-Based Authentication (RBA) Login Dataset**. It contains real-world login activity collected from a large online service in Norway.
+
+The dataset was obtained from the following sources:
+
+- **GitHub Repository:** https://github.com/das-group/rba-dataset
+- **Zenodo Record:** https://zenodo.org/record/6782156
+- **Version:** 1.0.0
+- **Published:** 30 June 2022
+- **Authors:** Wiefling et al.
+
+The dataset contains approximately 31.2 million login attempts, including failed logins, known attack-IP activity, and confirmed account takeovers.
+
+For Jirzo, I created a smaller training sample from the original dataset rather than training directly on all available records. The sample contains login histories from three groups of users:
+
+- 138 users with confirmed account takeovers.
+- 3,000 users with login activity involving attack IPs.
+- 3,000 users with neither of these indicators.
+
+This resulted in a sample of 26,341 login attempts. Each selected user's complete login history was retained to calculate behavioural features based on previous activity.
+
+The dataset was divided into training and testing sets by user (60% training and 40% testing). This ensures that login records belonging to the same user do not appear in both sets.
+
+The original dataset is used for model training and evaluation. Its IP addresses are not used as model inputs because the attack-IP label is itself based on IP information. Using those addresses could allow the model to learn the label directly rather than identify suspicious login behaviour.
+
+The dataset and generated sample files are not included in the project repository. Follow the instructions in [Rebuilding the Model](#rebuilding-the-model) to prepare the training data.
+
+
 ### How the Model Is Used
 
 The model works as a second opinion alongside the rule-based engine. If the rules return `allow` but the model score is 40 or higher, the decision is increased to `step_up_mfa`.
