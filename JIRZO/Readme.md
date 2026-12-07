@@ -1,370 +1,262 @@
-# JIRZO - AI-Based Behavioral Risk Assessment for Adaptive Authentication
+# Jirzo – Risk-Based Login Security
 
-## 📌 Project Overview
+Jirzo is a Flask web application that uses a hybrid approach to detect suspicious login activity. Instead of relying only on passwords and traditional authentication checks, it evaluates each login attempt using security rules and a machine-learning model.
 
-This project explores the use of Artificial Intelligence in cybersecurity, specifically for improving the security of user authentication.
+The risk engine considers factors such as unfamiliar devices, unusual login times, failed attempts, and login history. Based on the calculated risk, it decides whether to allow the login, request additional verification, flag the activity, or block access.
 
-Traditional login systems mainly verify whether the username and password are correct. However, an attacker who obtains valid credentials may also be able to successfully log in.
+**Project status: In progress**
 
-The proposed system will investigate whether user login behavior can be analyzed using AI to identify potentially unusual login attempts.
-
-Based on the risk associated with a login attempt, the system may be able to:
-
-* Allow the login
-* Request additional authentication such as MFA/OTP
-* Temporarily block the login
-
-The exact AI technique and implementation will be determined during the development of the project after learning the required AI and machine-learning concepts.
+The risk engine, database schema, and login-event recording are implemented and tested. I'm currently integrating the engine with the application's authentication routes.
 
 ---
 
-# 🎯 Problem Statement
+## Contents
 
-A traditional authentication system generally works like this:
+1. What Jirzo Does
+2. How Login Risk Is Evaluated
+3. The Risk Engine
+4. Machine-Learning Model
+5. Dataset and Source
+6. How IP Addresses Are Used
+7. Database Design
+8. Project Structure
+9. Setup and Installation
+10. Retraining the Model
+11. Project Progress
+12. Limitations
+13. Security Notes
 
-```text
-Username + Password
-        ↓
-   Are credentials correct?
-       ↓          ↓
-      Yes         No
-       ↓          ↓
-   Allow Login   Reject
+---
+
+## What Jirzo Does
+
+Jirzo includes the following authentication and security features:
+
+- Email and password registration and login, along with Google sign-in.
+- Email verification and password reset using one-time codes.
+- Account lockouts after repeated failed password attempts or excessive OTP requests.
+- Trusted-device management to recognize previously verified devices.
+- Authenticator-app-based two-factor authentication (TOTP).
+- A risk engine that evaluates login attempts and determines the appropriate security response.
+- Login-event tracking through the `login_events` table.
+- Audit logs for important account activities.
+- In-app security notifications and email alerts.
+
+The main goal is to add an additional layer of protection without making every login unnecessarily complicated.
+
+---
+
+## How a Login Is Evaluated
+
+Every login attempt passes through the following checks:
+
+1. **Lockout check:** The system first checks whether the account has reached its failed-password or OTP request limit.
+2. **Floor rules:** Certain high-risk conditions automatically set a minimum security decision.
+3. **Risk scoring:** Different login signals contribute points to an overall risk score.
+4. **Machine-learning prediction:** The model provides a second opinion and can increase the risk level when necessary.
+5. **Security policy:** The final decision is converted into an action based on the user's two-factor authentication settings.
+6. **Event recording:** The login attempt and its evaluation results are saved in the database.
+
+The system always follows the most serious decision produced by the risk rules and model. Lockouts are handled separately and take priority.
+
+### Shadow Mode
+
+The engine initially runs in shadow mode. This means it evaluates and records login attempts, but its decisions do not affect the actual login process.
+
+Each event is saved with `enforced = false`. This makes it possible to review the engine's decisions against real application activity before allowing it to control authentication.
+
+---
+
+## The Risk Engine
+
+The risk engine is located in `app/risk_engine/`. It combines account lockouts, predefined security rules, weighted risk scoring, and machine-learning predictions.
+
+### Lockouts and Rate Limiting
+
+| Rule | Limit | Result |
+|---|---|---|
+| Consecutive failed passwords | 5 | Account locked for one day |
+| OTP requests | 3 | Account locked |
+
+These checks run before risk scoring. If an account is locked, the machine-learning model is not called.
+
+### Floor Rules
+
+Some login conditions are serious enough to require additional attention, regardless of the calculated score.
+
+| Rule | Condition | Minimum decision |
+|---|---|---|
+| `impossible_travel` | Login locations change too quickly for realistic travel | `review` |
+| `new_country` | Login comes from a country not previously seen for the user | `review` |
+| `vpn_with_failed_login_and_otp` | VPN usage combined with a failed login and an OTP request | `review` |
+
+### Weighted Risk Scoring
+
+Each detected signal adds points to the login's risk score. The final score is capped at 100.
+
+| Signal | Points |
+|---|---:|
+| `new_device` | 25 |
+| `new_country` | 20 |
+| `impossible_travel` | 30 |
+| `unusual_hour` | 10 |
+| `failed_attempts` | 7 per attempt |
+| `otp_requests` | 5 per request |
+| `ip_is_vpn` | 12 |
+
+The score determines the initial security decision:
+
+| Risk Score | Decision |
+|---|---|
+| Below 30 | `allow` |
+| 30–59 | `step_up_mfa` |
+| 60–79 | `review` |
+| 80–100 | `block` |
+
+### Converting Decisions into Actions
+
+The final action also depends on whether the user has enabled two-factor authentication.
+
+| Decision | With 2FA | Without 2FA |
+|---|---|---|
+| `allow` (known device) | `allow` | `allow` |
+| `allow` (new device) | `require_totp` | `allow_and_alert` |
+| `step_up_mfa` | `require_totp` | `suggest_2fa` |
+| `review` | `allow_and_alert` (or `require_totp` on a new device) | `allow_and_alert` |
+| `block` or `locked` | `deny` | `deny` |
+
+For example, a user logging in from a new device with 2FA enabled may be asked to verify their identity using an authenticator code. If a login is flagged for review, the system can allow access while sending a security alert.
+
+### Engine Entry Point
+
+The authentication routes use a single function to evaluate login attempts:
+
+```python
+from app.risk_engine.engine import evaluate_login
+
+result = evaluate_login(
+    login_method="password",  # or "google"
+    known_device=True,
+    password_attempts=user.password_attempt,
+    otp_requests=user.otp_resend_count,
+    two_factor_enabled=user.two_factor_enabled,
+    login_hour=local_hour,
+    country=None,
+    known_countries=[],
+)
 ```
 
-The problem is that valid credentials do not always mean that the person attempting the login is the legitimate account owner.
+The function returns a consistent set of results, including the final decision, risk score, model score, triggered rules, feature values, and selected policy action.
 
-For example, an attacker may obtain a user's password through phishing or credential theft.
+If the machine-learning model encounters an error, the exception is logged and the rule-based engine continues working independently. This prevents model-related issues from interrupting the login process.
 
-The attacker could then provide:
+---
 
-```text
-Correct Username
-+
-Correct Password
+## Machine-Learning Model
+
+Jirzo uses a Decision Tree Classifier from scikit-learn as a second layer of login risk evaluation.
+
+The model does not replace the security rules. It works alongside them and can only increase the security requirements for a login. It cannot reduce an existing risk decision or override a lockout.
+
+### Model Features
+
+The deployed model uses four behavioural features. These features are calculated using the user's previous login history rather than future activity.
+
+| Feature | Description |
+|---|---|
+| `new_device` | Checks whether the browser and operating system combination has appeared in an earlier successful login. Browser and OS version numbers are ignored. A user's first login is not automatically considered a new-device event. |
+| `new_country` | Checks whether the country has appeared in the user's previous successful logins. |
+| `unusual_hour` | Identifies logins before 06:00 or from 23:00 onward. |
+| `failed_attempts` | Counts consecutive failed logins since the user's last successful login. |
+
+Logins with five or more failed attempts are excluded from model training because the application's lockout mechanism handles those cases separately.
+
+### Model Settings
+
+```python
+DecisionTreeClassifier(
+    max_depth=5,
+    min_samples_leaf=50,
+    random_state=42
+)
 ```
 
-and potentially pass traditional authentication.
+The deployed model uses the original class distribution of the training data. It does not use class weighting (`class_weight="balanced"`).
 
-The proposed project investigates whether additional behavioral information can help identify login attempts that appear unusual compared with a user's previous behavior.
+### How the Model Is Used
 
----
+The model works as a second opinion alongside the rule-based engine. If the rules return `allow` but the model score is 40 or higher, the decision is increased to `step_up_mfa`.
 
-# 💡 Proposed Solution
+The model can only increase the security level. It cannot lower a decision made by the rules or override an account lockout.
 
-The proposed system will analyze selected login-related information and use AI to investigate whether a login attempt appears normal or unusual.
+The threshold of 40 was selected using the model's evaluation results on the held-out test users.
 
-Possible information may include:
+### Extended Model (Evaluated, Not Deployed)
 
-* Login time
-* IP address
-* Approximate location
-* Browser
-* Operating system
-* Device information
-* Failed login attempts
-* Previous login history
+I also experimented with an extended version of the model by adding two more features:
 
-The general idea is:
+| Extra feature | Description |
+|---|---|
+| `is_bot` | Identifies login attempts coming from bot user agents. |
+| `prior_logins` | Counts the user's previous successful logins, capped at 50. |
 
-```text
-              Login Attempt
-                    ↓
-          Collect Login Information
-                    ↓
-              AI Analysis
-                    ↓
-          Behavioral Assessment
-                    ↓
-             Risk Assessment
-                    ↓
-        ┌───────────┼───────────┐
-        ↓           ↓           ↓
-      Low Risk   Medium Risk  High Risk
-        ↓           ↓           ↓
-      Allow         MFA        Block
-```
+Unlike the deployed four-feature model, this version uses `class_weight="balanced"` during training. This gives more importance to the less frequent class and helps the model handle the imbalance in the training data.
 
-This diagram represents the **planned concept**. The final implementation may change as the project develops.
+The extended model showed better results in detecting confirmed account takeovers. However, it is not currently deployed because new accounts have no previous login history, which requires additional handling.
 
----
+The results were:
 
-# 🎯 Project Objectives
+| System | Flagged | Precision | Recall | F1 | Takeovers caught (of 58) |
+|---|---|---|---|---|---|
+| Rules alone | 9.5% | 0.31 | 0.11 | 0.16 | 22 |
+| Extended model (top 5% threshold) | 13.8% | 0.35 | 0.19 | 0.25 | 25 |
+| Extended model (top 10% threshold) | 16.7% | 0.35 | 0.23 | 0.28 | 25 |
 
-The main objectives are:
+The extended model uses different score thresholds because class balancing changes the model's score distribution. These thresholds were selected using training-user scores, not the test set.
 
-1. Understand how Artificial Intelligence can be applied to cybersecurity.
-2. Learn the basic concepts of Machine Learning.
-3. Investigate how login behavior can be represented as data.
-4. Explore whether AI can identify unusual authentication behavior.
-5. Develop a prototype for risk-based authentication.
-6. Use the risk assessment to support adaptive authentication decisions.
-7. Document the complete learning and development process.
+For now, Jirzo continues to use the four-feature model, while the extended version remains an experimental improvement for future work.
+
+
+## Project Progress
+
+| Component | Status |
+|---|---|
+| Risk engine and automated tests | Completed |
+| Model training and evaluation | Completed |
+| PostgreSQL database schema on Neon | Completed |
+| Login-event recording and database verification | Completed |
+| Password login integration | In progress |
+| Google sign-in integration | In progress |
+| Shared audit logging service | In progress |
+| New-device confirmation without 2FA | Planned |
+| IP geolocation | Planned |
+| VPN detection | Planned |
+| Enforcing risk-engine decisions | Planned |
+| Retraining with application login data | Planned |
+
+The current focus is connecting the risk engine to both authentication methods and reviewing its decisions in shadow mode before enabling enforcement.
 
 ---
 
-# 🔍 Initial Scope
+## Limitations
 
-The project will initially focus only on **authentication-related behavior**.
+There are a few limitations to the current implementation:
 
-The system may consider a limited number of features, such as:
-
-```text
-Login Time
-IP Address
-Approximate Location
-Browser
-Device Information
-Failed Login Attempts
-Previous Login History
-```
-
-The project will **not initially attempt to monitor the user's entire computer or understand the user's psychological behavior**.
-
-The exact features will be finalized after researching what information can realistically and ethically be collected by a web application.
+- The model is trained on a public dataset from a single online service. Its performance on that dataset does not guarantee the same results in Jirzo.
+- The training label combines attack-IP activity and confirmed account takeovers. These are not necessarily the same type of suspicious behaviour.
+- The test set contains only 58 confirmed account takeovers, so takeover detection results should be interpreted carefully.
+- The deployed model uses four behavioural features. Most of the current protection comes from the rule-based engine.
+- Country changes, impossible travel, and VPN detection depend on IP geolocation and VPN detection services that have not yet been integrated.
+- The application uses trusted-device cookies to identify new devices, while the training dataset identifies devices using browser and operating-system history.
+- Login-hour detection currently uses one configured application timezone rather than an individually configured timezone for each user.
 
 ---
 
-# 🤖 AI Component
-
-The AI component is currently in the **research and learning stage**.
-
-The project will first cover the basic concepts of:
-
-* Artificial Intelligence
-* Machine Learning
-* Dataset
-* Features
-* Training
-* Model
-* Prediction
-* Model evaluation
-* Behavioral analysis
-* Anomaly detection
-
-After learning these concepts, an appropriate AI/ML approach will be selected.
-
-### Important
-
-The project does not currently assume a specific algorithm.
-
-The final algorithm will be selected based on:
-
-* Understanding of the algorithm
-* Suitability for the problem
-* Available data
-* Project complexity
-* Course requirements
-
-An existing machine-learning library may be used if appropriate.
-
----
-
-# 📊 Possible Data
-
-The project may use authentication-event data similar to:
-
-```text
-User ID
-Login Time
-IP Address
-Location
-Browser
-Operating System
-Device
-Failed Attempts
-Login Result
-```
-
-The final dataset has not yet been selected.
-
-A synthetic or publicly available dataset may be considered depending on the requirements and availability.
-
-Any dataset used in the final project will be documented.
-
----
-
-# 🔐 Adaptive Authentication
-
-The project will investigate the use of risk assessment to make authentication more adaptive.
-
-The intended concept is:
-
-### Low Risk
-
-```text
-Behavior appears normal
-        ↓
-Allow Login
-```
-
-### Medium Risk
-
-```text
-Some unusual behavior
-        ↓
-Request MFA/OTP
-```
-
-### High Risk
-
-```text
-Highly unusual behavior
-        ↓
-Temporarily restrict/block login
-```
-
-These decisions are part of the proposed design and will be implemented and tested only if they are achievable within the final project scope.
-
----
-
-# 🏗️ Planned Development Process
-
-The project will be developed gradually.
-
-## Phase 1 — Understand the Problem
-
-* [ ] Research authentication security
-* [ ] Understand risks of stolen credentials
-* [ ] Study behavioral authentication
-* [ ] Study adaptive/risk-based authentication
-
-## Phase 2 — Learn AI Fundamentals
-
-* [ ] Learn AI basics
-* [ ] Learn Machine Learning basics
-* [ ] Understand datasets
-* [ ] Understand features
-* [ ] Understand training
-* [ ] Understand models
-* [ ] Understand predictions
-* [ ] Learn basic model evaluation
-
-## Phase 3 — Define the Data
-
-* [ ] Decide which behavioral features are useful
-* [ ] Determine how the data can be collected
-* [ ] Select or create a dataset
-* [ ] Document the dataset
-
-## Phase 4 — Select AI Approach
-
-* [ ] Research suitable AI/ML approaches
-* [ ] Compare possible approaches
-* [ ] Select an appropriate approach
-* [ ] Document why it was selected
-
-## Phase 5 — Develop Prototype
-
-* [ ] Prepare data
-* [ ] Implement AI component
-* [ ] Analyze login behavior
-* [ ] Generate risk assessment
-* [ ] Implement authentication responses
-
-## Phase 6 — Testing & Evaluation
-
-* [ ] Create normal login scenarios
-* [ ] Create unusual login scenarios
-* [ ] Test AI predictions
-* [ ] Analyze incorrect decisions
-* [ ] Document results and limitations
-
----
-
-# 📁 Planned Repository Structure
-
-The repository structure will evolve as the project develops.
-
-Initial structure:
-
-```text
-ai-behavior-risk/
-│
-├── README.md
-│
-├── docs/
-│   └──
-│
-├── data/
-│   └──
-│
-├── src/
-│   └──
-│
-├── tests/
-│   └──
-│
-└── requirements.txt
-```
-
-Additional files and folders will be added as the project develops.
-
----
-
-# ⚠️ Current Limitations
-
-At the current planning stage, the following have not yet been finalized:
-
-* AI/ML algorithm
-* Dataset
-* Exact behavioral features
-* Risk calculation method
-* Risk thresholds
-* Final technology stack
-* Model evaluation method
-
-These decisions will be made during development and documented in this repository.
-
----
-
-# 📝 Documentation Approach
-
-This repository will document the project from the beginning rather than only documenting the final result.
-
-Documentation will include:
-
-* Project research
-* AI concepts learned
-* Design decisions
-* Dataset information
-* Experiments
-* Implementation
-* Testing
-* Results
-* Problems encountered
-* Limitations
-* Future improvements
-
-The goal is to maintain a record of **how the project was developed and what was learned during the process**.
-
----
-
-# 📌 Current Status
-
-**Status: 🟡 Planning / Learning**
-
-The project idea has been selected.
-
-The next step is to learn the fundamental concepts of Artificial Intelligence and Machine Learning before selecting the final AI approach.
-
-No specific machine-learning algorithm has been selected yet.
-
----
-
-# 🚀 Future Updates
-
-As development progresses, this README will be updated with:
-
-* Final requirements
-* Final system architecture
-* Selected dataset
-* Selected AI/ML approach
-* Implementation details
-* Testing results
-* Screenshots
-* Demonstrations
-* Final conclusions
-
-The README will reflect the **actual implementation**, not just the original plan.
-
+## Security Notes
+
+- Passwords are stored as hashes.
+- OTP values are hashed before being stored.
+- Phone numbers and TOTP secrets are encrypted.
+- Account lockouts, device verification, and audit logging operate independently of the machine-learning model.
+- Environment variables and sensitive credentials are kept outside the repository.
+- The dataset, generated sample files, and intermediate model files are not included in the repository.
