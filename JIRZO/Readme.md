@@ -17,14 +17,10 @@ The risk engine, database schema, and login-event recording are implemented and 
 3. The Risk Engine
 4. Machine-Learning Model
 5. Dataset and Source
-6. How IP Addresses Are Used
-7. Database Design
-8. Project Structure
-9. Setup and Installation
-10. Retraining the Model
-11. Project Progress
-12. Limitations
-13. Security Notes
+6. How model is used
+7. Project Progress
+8. Limitations
+9. Security Notes
 
 ---
 
