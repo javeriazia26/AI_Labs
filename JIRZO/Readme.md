@@ -220,31 +220,17 @@ The model can only increase the security level. It cannot lower a decision made 
 
 The threshold of 40 was selected using the model's evaluation results on the held-out test users.
 
-### Extended Model (Evaluated, Not Deployed)
+## Model Results
 
-I also experimented with an extended version of the model by adding two more features:
+Evaluated on 10,240 logins from held-out test users (25.9% suspicious, 58 confirmed account takeovers).
 
-| Extra feature | Description |
-|---|---|
-| `is_bot` | Identifies login attempts coming from bot user agents. |
-| `prior_logins` | Counts the user's previous successful logins, capped at 50. |
-
-Unlike the deployed four-feature model, this version uses `class_weight="balanced"` during training. This gives more importance to the less frequent class and helps the model handle the imbalance in the training data.
-
-The extended model showed better results in detecting confirmed account takeovers. However, it is not currently deployed because new accounts have no previous login history, which requires additional handling.
-
-The results were:
-
-| System | Flagged | Precision | Recall | F1 | Takeovers caught (of 58) |
+| System | Accuracy | Precision | Recall | F1 | Takeovers caught (of 58) |
 |---|---|---|---|---|---|
-| Rules alone | 9.5% | 0.31 | 0.11 | 0.16 | 22 |
-| Extended model (top 5% threshold) | 13.8% | 0.35 | 0.19 | 0.25 | 25 |
-| Extended model (top 10% threshold) | 16.7% | 0.35 | 0.23 | 0.28 | 25 |
+| Rules alone | 70.5% | 0.31 | 0.11 | 0.16 | 22 |
+| Model alone (cutoff 40) | 73.3% | 0.38 | 0.08 | 0.13 | 8 |
+| Rules + model (deployed) | 69.5% | 0.33 | 0.17 | 0.23 | 22 |
 
-The extended model uses different score thresholds because class balancing changes the model's score distribution. These thresholds were selected using training-user scores, not the test set.
-
-For now, Jirzo continues to use the four-feature model, while the extended version remains an experimental improvement for future work.
-
+A system that labels every login as normal scores 74.1% accuracy on this test set, so precision, recall, and F1 are the more informative measures. Adding the model to the rules raised F1 from 0.16 to 0.23. The model raised 428 logins beyond the rules, and 161 of them were suspicious.
 
 ## Project Progress
 
