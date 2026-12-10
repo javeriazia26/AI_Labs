@@ -1,13 +1,947 @@
+
+/* =========================================
+   JIRZO - MAIN STYLESHEET
+========================================= */
+
+:root {
+  --page: #f3f5f8;
+  --surf: #ffffff;
+  --mute: #f7f8fa;
+
+  --tx: #17263d;
+  --mu: #657184;
+
+  --bd: #e0e5ed;
+  --ac: #233f67;
+  --ach: #192f50;
+  --soft: #eaf0f7;
+
+  --g: #26734d;
+  --gb: #eaf5ee;
+
+  --y: #946313;
+  --yb: #fbf3df;
+
+  --o: #a65325;
+  --ob: #fff0e8;
+
+  --r: #a3333d;
+  --rb: #fae9eb;
+
+  --radius: 12px;
+  --shadow: 0 4px 18px rgba(23, 38, 61, .045);
+  --shadow-hover: 0 8px 25px rgba(23, 38, 61, .09);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  margin: 0;
+  color: var(--tx);
+  font: 15px/1.65 Inter, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.w {
+  width: min(1120px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+/* =========================================
+   NAVBAR
+========================================= */
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255,255,255,.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--bd);
+}
+
+header .w {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -.04em;
+  margin-right: auto;
+}
+
+.mk {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--ac);
+  color: rgb(231, 231, 231);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+header nav {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  font-size: 13px;
+  color: var(--mu);
+}
+
+header nav a {
+  text-decoration: none;
+  transition: color .2s;
+}
+
+header nav a:hover {
+  color: var(--ac);
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.btn {
+  display: inline-flex;
+  min-height: 43px;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 19px;
+  border: 1px solid var(--ac);
+  border-radius: 7px;
+  background: var(--ac);
+  color: white;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.btn:hover {
+  background: var(--ach);
+  border-color: var(--ach);
+  transform: translateY(-1px);
+}
+
+.btn.s {
+  background: white;
+  color: var(--tx);
+  border-color: var(--bd);
+}
+
+.btn.s:hover {
+  background: var(--mute);
+  border-color: #b9c6d7;
+}
+
+:focus-visible {
+  outline: 3px solid #a9b9cf;
+  outline-offset: 3px;
+}
+
+/* =========================================
+   MAIN LAYOUT
+========================================= */
+
+main {
+  padding: 65px 0 45px;
+}
+
+
+/* Fix Risk Engine card spacing */
+
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    gap: 44px;
+    align-items: start;
+}
+
+.demo {
+    display: block;
+    width: 100%;
+    height: auto !important;
+    min-height: 0;
+    align-self: start;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.dh {
+    display: flex;
+    min-height: 0;
+    height: auto;
+    margin: 0;
+    padding: 14px 18px;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--mute);
+    border-bottom: 1px solid var(--bd);
+}
+
+.db {
+    display: block;
+    height: auto;
+    margin: 0;
+    padding: 18px;
+}
+
+
+/* =========================================
+   HERO SECTION
+========================================= */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  gap: 44px;
+  align-items: stretch;
+}
+
+.hero > div:first-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+h1 {
+  margin: 0;
+  max-width: 510px;
+  font-size: clamp(36px, 4vw, 49px);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -.05em;
+}
+
+.lead {
+  margin: 20px 0 25px;
+  color: var(--mu);
+  font-size: 16px;
+  line-height: 1.8;
+  max-width: 500px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+}
+
+/* =========================================
+   HERO FACTS
+========================================= */
+
+.facts {
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--bd);
+  font-size: 12.5px;
+}
+
+.facts li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--bd);
+  color: var(--mu);
+}
+
+.facts b {
+  color: var(--tx);
+  font-weight: 600;
+  text-align: right;
+  max-width: 65%;
+}
+
+/* =========================================
+   RISK ENGINE CARD
+========================================= */
+
+.demo {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  background: var(--surf);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: box-shadow .25s;
+}
+
+.demo:hover {
+  box-shadow: var(--shadow-hover);
+}
+
+.dh {
+  min-height: 57px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--mute);
+  border-bottom: 1px solid var(--bd);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.dh-title {
+  color: var(--ac);
+  font-size: 14px;
+}
+
+.dh small {
+  color: var(--mu);
+  font-size: 11px;
+  font-weight: 400;
+  text-align: right;
+}
+
+.db {
+  padding: 22px;
+}
+
+.lb {
+  display: block;
+  margin-bottom: 11px;
+  color: var(--mu);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+/* =========================================
+   SIGNAL CHIPS
+========================================= */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 23px;
+}
+
+.chip {
+  min-height: 34px;
+  padding: 6px 11px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: white;
+  color: #53616e;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.chip:hover {
+  border-color: #a9b9cf;
+  background: var(--mute);
+}
+
+.chip b {
+  margin-left: 5px;
+  color: var(--mu);
+  font-weight: 650;
+}
+
+.chip[aria-pressed=true] {
+  background: var(--soft);
+  border-color: #a9b9cf;
+  color: var(--ac);
+  font-weight: 650;
+}
+
+.chip[aria-pressed=true] b {
+  color: var(--ac);
+}
+
+/* =========================================
+   RANGE SLIDERS
+========================================= */
+
+.rng {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.rng label {
+  min-width: 0;
+  color: var(--mu);
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+.rng label span {
+  float: right;
+  color: var(--tx);
+  font-weight: 700;
+}
+
+.rng input {
+  display: block;
+  width: 100%;
+  margin: 12px 0 0;
+  accent-color: var(--ac);
+  cursor: pointer;
+}
+
+/* =========================================
+   RISK SCORE
+========================================= */
+
+.sum {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 5px 0 11px;
+}
+
+.sum span {
+  color: var(--mu);
+  font-size: 12px;
+}
+
+.num {
+  color: var(--tx) !important;
+  font-size: 30px !important;
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -.04em;
+}
+
+.num small {
+  color: var(--mu);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.trk {
+  position: relative;
+  height: 9px;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    #dcefe3 0 30%,
+    #f6ecc9 30% 60%,
+    #fbdcc9 60% 80%,
+    #f4d0d4 80%
+  );
+  overflow: hidden;
+}
+
+.fl {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: 8px;
+  transition: width .3s, background .2s;
+}
+
+.sc {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 7px;
+  color: #87939d;
+  font-size: 10px;
+}
+
+/* =========================================
+   RISK LOG
+========================================= */
+
+.log {
+  margin: 19px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--bd);
+  min-height: 105px;
+  font-size: 12px;
+}
+
+.log li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #edf0f2;
+  color: var(--mu);
+}
+
+.log li strong {
+  color: var(--tx);
+  font-weight: 650;
+  text-align: right;
+}
+
+/* =========================================
+   DECISION AND ACTION
+========================================= */
+
+.dec {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--bd);
+}
+
+.dec small {
+  display: block;
+  color: var(--mu);
+  font-size: 11px;
+  margin-bottom: 7px;
+}
+
+.tag {
+  display: inline-block;
+  max-width: 100%;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  background: var(--gb);
+  color: var(--g);
+}
+
+.tf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--mu);
+  margin-top: 16px;
+}
+
+.tf input {
+  accent-color: var(--ac);
+}
+
+.nt {
+  margin: 12px 0 0;
+  color: #82909a;
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   GENERAL SECTIONS
+========================================= */
+
+section.x {
+  margin-top: 75px;
+  padding-top: 32px;
+  border-top: 1px solid var(--bd);
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 26px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+
+.sub {
+  max-width: 650px;
+  margin: 0 0 27px;
+  color: var(--mu);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   ARCHITECTURE CARD
+========================================= */
+
+.arch {
+  width: 100%;
+  padding: 18px;
+  background: var(--surf);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+}
+
+.arch svg {
+  display: block;
+  width: 100%;
+  min-width: 760px;
+  height: auto;
+}
+
+.arch .bx {
+  fill: var(--mute);
+  stroke: var(--bd);
+}
+
+.arch .hl {
+  fill: var(--soft);
+  stroke: #a9b9cf;
+}
+
+.arch text {
+  fill: var(--tx);
+  font: 600 13px Inter, system-ui, sans-serif;
+}
+
+.arch .t2 {
+  fill: var(--mu);
+  font-weight: 400;
+  font-size: 11px;
+}
+
+.arch .ln {
+  stroke: #9aa7b8;
+  stroke-width: 1.5;
+  fill: none;
+}
+
+/* =========================================
+   DECISION FLOW CARDS
+========================================= */
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: s;
+}
+
+.steps li {
+  counter-increment: s;
+  min-width: 0;
+  min-height: 155px;
+  padding: 19px;
+  background: var(--surf);
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  transition: .2s ease;
+}
+
+.steps li:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
+  border-color: #bdc9d9;
+}
+
+.steps li::before {
+  content: "0" counter(s);
+  display: block;
+  margin-bottom: 12px;
+  color: var(--ac);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.steps h3 {
+  margin: 0 0 7px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.steps p {
+  margin: 0;
+  color: var(--mu);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   FEATURE CARDS
+========================================= */
+
+.ft {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft li {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 125px;
+  padding: 20px 21px;
+  background: var(--surf);
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  border-left: 3px solid #a9b9cf;
+  box-shadow: var(--shadow);
+  transition: .2s ease;
+}
+
+.ft li:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
+  border-color: #bdc9d9;
+  border-left-color: var(--ac);
+}
+
+.ft h3 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ft p {
+  margin: 0;
+  color: var(--mu);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   CALL TO ACTION
+========================================= */
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 75px;
+  padding: 30px 0;
+  border-block: 1px solid var(--bd);
+}
+
+.cta h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+footer {
+  padding: 24px 0;
+  color: #84909a;
+  font-size: 12px;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 900px) {
+
+  .w {
+    width: min(100% - 40px, 720px);
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .hero > div:first-child {
+    max-width: 650px;
+  }
+
+  h1 {
+    max-width: 650px;
+  }
+
+  .demo {
+    max-width: 100%;
+  }
+
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  header nav {
+    gap: 14px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+
+  .w {
+    width: calc(100% - 30px);
+  }
+
+  header .w {
+    min-height: 65px;
+    gap: 10px;
+  }
+
+  header nav {
+    display: none;
+  }
+
+  .brand {
+    font-size: 19px;
+  }
+
+  main {
+    padding: 38px 0 30px;
+  }
+
+  .hero {
+    gap: 28px;
+  }
+
+  h1 {
+    font-size: 36px;
+  }
+
+  .lead {
+    font-size: 14px;
+  }
+
+  .facts li {
+    font-size: 11px;
+  }
+
+  .db {
+    padding: 16px;
+  }
+
+  .dh {
+    padding: 13px 15px;
+  }
+
+  .dh small {
+    max-width: 55%;
+  }
+
+  .rng {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+
+  .rng input {
+    margin-top: 8px;
+  }
+
+  .steps,
+  .ft {
+    grid-template-columns: 1fr;
+  }
+
+  .steps li {
+    min-height: auto;
+  }
+
+  .ft li {
+    min-height: auto;
+  }
+
+  section.x {
+    margin-top: 55px;
+    padding-top: 25px;
+  }
+
+  h2 {
+    font-size: 23px;
+  }
+
+  .cta {
+    margin-top: 55px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cta .row {
+    width: 100%;
+  }
+
+  .cta .btn {
+    flex: 1;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Auth Styles */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; }
+
+
+.auth-brand {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+}
 
 .auth-logo {
-  display: block;
-  height: 36px;        /* try 24-36px */
-  width: auto;
-  margin: 0 auto 24px;
-  border-radius: 0;
+    display: block;
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    aspect-ratio: 1 / 1;
+    border-radius: 0 !important;
+    margin: 0;
 }
 
 body.auth-body {
@@ -54,12 +988,7 @@ body.auth-body::after {
   gap: 18px;
 }
 
-.auth-brand {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 4px;
-}
+
 .auth-brand-mark {
   display: block;
   width: auto;
@@ -383,16 +1312,8 @@ body.auth-body::after {
       gap: 32px;
     }
 
-    .brand { display: inline-flex; align-items: center; text-decoration: none; }
-
-    .brand img {
-      height: 10px;
-      width: auto;
-      display: block;
-      border-radius: 0;
-      box-shadow: none;
-      background: none;
-    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand img { height: 46px; width: auto; }
 
     .brand-fallback { font-size: 23px; font-weight: 650; letter-spacing: -.8px; }
     .nav-links { display: flex; align-items: center; gap: 32px; }
@@ -492,7 +1413,7 @@ body.auth-body::after {
     }
 
     section { padding: 94px 0; }
-    .section-heading { max
+    .section-heading { max-width: 590px; }
     .section-heading .eyebrow { color: #59636d; margin-bottom: 14px; }
     h2 {
       margin-bottom: 14px;
@@ -830,7 +1751,7 @@ body.auth-body::after {
     .segmented label { position: relative; }
     .segmented input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
     .segmented span { display: block; text-align: center; padding: 10px 8px; border-radius: 8px; font-size: .9375rem; font-weight: 500; color: var(--muted); transition: background .15s ease, color .15s ease; }
-    .segmented input:checked + span { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(21,23,28,.1); }
+    .segmented input:checked + span { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(21, 23, 28, .1); }
     .segmented input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
     .role-summary { margin: 18px 0 8px; font-size: .9375rem; color: var(--muted); min-height: 3.2em; }
     .perm { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); font-size: .9375rem; font-weight: 500; transition: color .15s ease; }
@@ -886,4 +1807,123 @@ body.auth-body::after {
     }
     @media (prefers-reduced-motion: reduce) {}
       html { scroll-behavior: auto; }
-      * { transition: none !important; } }
+      * { transition: none !important; }
+
+/* Landing-page overrides
+   auth.css is shared with several templates, so keep index rules
+   isolated to prevent dashboard/login styles from leaking into this page. */
+body.index-page {
+  display: block;
+  min-height: 100vh;
+  padding: 0;
+  overflow-x: hidden;
+  background: var(--page);
+  color: var(--tx);
+  font: 15px/1.6 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body.index-page header {
+  background: var(--surf);
+  border-bottom: 1px solid var(--bd);
+}
+
+body.index-page main.w {
+  width: min(1080px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 56px 0 40px;
+}
+
+body.index-page .hero {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 48px;
+  align-items: start;
+  padding: 0;
+  background: transparent;
+  color: var(--tx);
+  text-align: left;
+}
+
+body.index-page .hero h1 {
+  max-width: none;
+  margin: 0;
+  color: var(--tx);
+  font-size: clamp(34px, 4.2vw, 50px);
+  line-height: 1.08;
+  font-weight: 650;
+  letter-spacing: -.045em;
+}
+
+body.index-page .hero .lead {
+  max-width: 500px;
+  margin: 18px 0 24px;
+  color: var(--mu);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+body.index-page .row {
+  display: flex;
+  grid-template-columns: none;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+}
+
+body.index-page section.x,
+body.index-page section.cta {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+body.index-page section.x {
+  margin-top: 80px;
+  padding-top: 30px;
+  padding-bottom: 0;
+  border-top: 1px solid var(--bd);
+}
+
+body.index-page section.cta {
+  margin-top: 80px;
+  padding-top: 25px;
+  padding-bottom: 25px;
+}
+
+body.index-page footer {
+  padding: 22px 0;
+  background: transparent;
+}
+
+/* Interactive Risk engine: keep the card white and emphasize only the title */
+body.index-page .demo,
+body.index-page .demo .db {
+  background: #ffffff !important;
+  color: #17263d;
+}
+
+body.index-page .demo .dh {
+  background: #f5f7fa !important;
+  color: #17263d;
+  border-bottom: 1px solid #d8dee8;
+}
+
+body.index-page .demo .dh-title {
+  color: #17263d;
+  font-weight: 700;
+}
+
+body.index-page .demo .dh small {
+  color: #657184;
+}
+
+@media (max-width: 860px) {
+  body.index-page main.w { width: min(1080px, calc(100% - 40px)); }
+  body.index-page .hero { grid-template-columns: 1fr; gap: 34px; }
+  body.index-page .hero h1 { font-size: clamp(34px, 9vw, 46px); }
+}
+
+@media (max-width: 520px) {
+  body.index-page main.w { width: calc(100% - 32px); }
+  body.index-page .hero h1 { font-size: 34px; }
+}

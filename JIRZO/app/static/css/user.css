@@ -158,3 +158,187 @@ td,th{padding:8px 6px;border-bottom:1px solid var(--b)}.tw{overflow-x:auto}
 .sp-side li{counter-increment:n;display:grid;grid-template-columns:24px 1fr;gap:10px}
 .sp-side li::before{content:counter(n);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--hover);color:var(--m);font-size:12px;font-weight:700}
 .sp-side li b{display:block;font-weight:600}
+
+
+
+
+/* ==========================================================================
+   15. TWO-FACTOR AUTH
+   ========================================================================== */
+
+/* ---------- A. Setup page ---------- */
+
+.twofa-page {
+  max-width: 440px;
+  margin: 40px auto 0;
+}
+
+.page-heading { font-size: 22px; font-weight: 700; color: #0F172A; text-align: center; }
+.page-sub     { font-size: 13px; color: #6B7280; margin-top: 2px; text-align: center; }
+
+.twofa-card {
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.twofa-step-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+
+.twofa-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #18181B;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.twofa-step-title { font-size: 14.5px; font-weight: 700; color: #0F172A; }
+.twofa-step-sub   { font-size: 12.5px; color: #6B7280; margin-top: 3px; line-height: 1.5; }
+.twofa-step-sub strong { color: #374151; }
+
+.twofa-qr-wrap {
+  display: flex;
+  justify-content: center;
+  background: #FBFCFF;
+  border: 1px dashed #E5E7EB;
+  border-radius: 12px;
+  padding: 14px;
+}
+.twofa-qr { width: 160px; height: 160px; border-radius: 8px; }
+
+.twofa-code-input {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 6px;
+  text-align: center;
+  padding: 11px;
+  max-width: 220px;
+}
+
+.twofa-form    { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.twofa-actions { display: flex; gap: 10px; }
+.twofa-actions .btn-primary,
+.twofa-actions .btn-secondary {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 20px;
+}
+
+/* ---------- B. Stepper card ---------- */
+
+.tf-card {
+  background: #fff;
+  border: 1px solid #D8DBE2;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.tf-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1A1D29;
+  text-align: center;
+  padding: 16px;
+  border-bottom: 1px solid #ECEFF5;
+}
+
+/* steps */
+.tf-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 20px 16px 16px;
+}
+
+.tf-step {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #C9CEDE;
+  color: #9AA0B0;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  flex-shrink: 0;
+}
+.tf-step.is-active { background: #18181B; border-color: #18181B; color: #fff; }
+
+.tf-step-line { width: 56px; height: 2px; background: #E5E7EB; }
+
+/* body */
+.tf-body { border-top: 1px solid #ECEFF5; padding: 20px 24px 24px; }
+
+.tf-heading { font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 8px; }
+
+.tf-desc { font-size: 13px; color: #6B7280; line-height: 1.55; margin-bottom: 14px; }
+.tf-desc strong { color: #374151; font-weight: 600; }
+
+.tf-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12.5px;
+  color: #6B7280;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+.tf-note strong { color: #374151; }
+.tf-note-icon { flex-shrink: 0; margin-top: 1px; }
+
+/* qr */
+.tf-qr-box {
+  display: inline-block;
+  background: #fff;
+  border: 1px solid #D8DBE2;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 20px;
+}
+.tf-qr { width: 168px; height: 168px; display: block; }
+
+/* form */
+.tf-label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+.tf-input { max-width: 220px; letter-spacing: 4px; font-weight: 600; }
+
+/* footer */
+.tf-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #F1F2F5;
+}
+
+.tf-cancel { font-size: 13px; font-weight: 500; color: #18181B; text-decoration: none; }
+.tf-cancel:hover { text-decoration: underline; }
+
+.tf-continue {
+  background: #18181B;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.tf-continue:hover { background: #000; }
