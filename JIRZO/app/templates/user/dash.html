@@ -1,1 +1,92 @@
+{% extends "user/base.html" %}
+{% block title %}Dashboard · Jirzo{% endblock %}
+{% block page_title %}Account security overview{% endblock %}
+{% block page_subtitle %}Your sign-ins over the last 30 days{% endblock %}
 
+
+{% block nav_sub %}
+  <a href="#events">Login activity</a><a href="#devices">Devices &amp; networks</a><a href="#alerts">Alerts</a>
+{% endblock %}
+
+{% block content %}
+<div class="card prof">
+  <div class="av">{% if user.avatar_data %}<img src="{{ url_for('avatar.avatar', user_id=user.user_id) }}" alt="">{% elif user.picture %}<img src="{{ user.picture }}" alt="">{% else %}{{ user.username[0]|upper }}{% endif %}</div>
+  <div class="g"><h2>{{ user.full_name or user.username }}</h2><p class="m sm">{{ user.email_id }}</p>
+    <p class="sm" style="margin-top:4px"><span class="pill">2FA {{ 'on' if user.two_factor_enabled else 'off' }}</span> <span class="pill">{{ 'Verified' if user.verified else 'Unverified' }}</span></p></div>
+  <a class="btn p" href="{{ url_for('settings.settings') }}">Security settings</a>
+  {% if not user.two_factor_enabled %}<a class="btn" href="{{ url_for('settings.enable_2fa') }}">Turn on 2FA</a>{% endif %}
+</div>
+
+<div class="row c4">
+  <div class="card stat"><div><p class="m sm">Current risk</p><p class="big {{ level }}">{{ level }}</p></div><div id="ring"></div></div>
+  <div class="card"><p class="m sm">Logins (30 days)</p><p class="big">{{ total }}</p><div id="spark" style="height:28px"></div></div>
+  <div class="card"><p class="m sm">Flagged logins</p><p class="big {{ 'High' if flagged else 'Low' }}">{{ flagged }}</p></div>
+  <div class="card"><p class="m sm">Trusted devices</p><p class="big">{{ devices|length }}</p></div>
+</div>
+
+<div class="card"><h2 style="margin-bottom:10px">Risk score over time</h2><div id="line" style="height:200px"></div></div>
+
+<div class="row c2" id="devices">
+  <div class="card"><h2 style="margin-bottom:10px">Normal behavior</h2><p class="m sm">Sign-in hours</p><div id="bars" style="height:80px"></div>
+    <p class="m sm" style="margin-top:10px">Countries</p>
+    {% for c, n in countries %}<div class="li"><span>{{ c }}</span><span class="m">{{ n }}</span></div>{% else %}<p class="m sm">Location data is not collected yet.</p>{% endfor %}</div>
+  <div class="card"><h2 style="margin-bottom:10px">Known devices &amp; networks</h2>
+    {% for d in devices %}<div class="li"><span>{{ d.device_name }}</span><span class="m sm">{{ d.last_used_at.strftime('%b %d') if d.last_used_at else '-' }} <span class="pill Low">Trusted</span></span></div>{% else %}<p class="m sm">No trusted devices yet.</p>{% endfor %}
+    <p class="m sm" style="margin-top:10px">Recent IP addresses</p>
+    {% for ip, n in ips %}<div class="li"><span>{{ ip }}</span><span class="m">{{ n }} logins</span></div>{% endfor %}</div>
+</div>
+
+<div class="card" id="events"><h2 style="margin-bottom:10px">Recent login events</h2><div class="tw"><table>
+  <tr><th>Time</th><th>Country</th><th>IP</th><th>Device</th><th>Risk</th><th>Result</th><th>Status</th></tr>
+  {% for r in rows %}<tr><td>{{ r.time }}</td><td>{{ r.country }}</td><td>{{ r.ip }}</td><td>{{ r.device }}</td>
+    <td>{{ r.score if r.score is not none else '-' }}</td><td class="{{ r.label }}">{{ r.label }}</td><td>{{ 'Success' if r.ok else 'Failed' }}</td></tr>
+  {% else %}<tr><td colspan="7" class="m">No logins recorded yet.</td></tr>{% endfor %}</table></div></div>
+
+<div class="card" id="alerts"><h2 style="margin-bottom:10px">Alerts &amp; decision history</h2>
+  {% for a in alerts %}<div class="li"><span><span class="dot"></span>{{ a.n_title }}<br><span class="m sm">{{ a.n_des }}</span></span><span class="m sm">{{ a.n_time.strftime('%b %d, %H:%M') }}</span></div>{% else %}<p class="m sm">No alerts.</p>{% endfor %}</div>
+
+<span id="chart-data" data-chart="{{ chart | tojson | forceescape }}" hidden></span>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const D = JSON.parse(document.getElementById("chart-data").dataset.chart);
+const $ = s => document.querySelector(s);
+const col = s => s < 30 ? '#22c55e' : s < 60 ? '#eab308' : '#ef4444';
+
+(() => {
+  const s = D.score;
+  const c = 2 * Math.PI * 26;
+  $('#ring').innerHTML = `<svg viewBox="0 0 64 64" width="64"><circle cx="32" cy="32" r="26" fill="none" style="stroke:var(--b)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="${col(s || 0)}" stroke-width="7" stroke-dasharray="${c * Math.min(s || 0, 100) / 100} ${c}" transform="rotate(-90 32 32)"/></svg><b>${s == null ? '-' : s}</b>`;
+})();
+
+(() => {
+  const d = D.daily;
+  const m = Math.max(...d, 1);
+  const p = d.map((v, i) => `${i * 100 / 29},${28 - v * 26 / m}`).join(' ');
+  $('#spark').innerHTML = `<svg viewBox="0 0 100 28" width="100%" height="28" preserveAspectRatio="none"><polyline points="${p}" fill="none" stroke="#7c6cf0" stroke-width="1.5"/></svg>`;
+})();
+
+(() => {
+  const h = D.hours;
+  const m = Math.max(...h, 1);
+  $('#bars').innerHTML = `<svg viewBox="0 0 240 80" width="100%" height="80" preserveAspectRatio="none">${h.map((v, i) => `<rect x="${i * 10 + 1}" y="${80 - v * 76 / m}" width="8" height="${v * 76 / m}" fill="#7c6cf0"/>`).join('')}</svg>`;
+})();
+
+(() => {
+  const s = D.series;
+  if (!s.length) {
+    $('#line').innerHTML = '<p class="m sm">No scored logins yet.</p>';
+    return;
+  }
+  const W = 800;
+  const H = 200;
+  const t0 = s[0].t;
+  const t1 = Math.max(s[s.length - 1].t, t0 + 1);
+  const x = t => 20 + (t - t0) / (t1 - t0) * (W - 40);
+  const y = v => H - 10 - v * (H - 20) / 100;
+  const band = (a, b, c) => `<rect x="0" y="${y(b)}" width="${W}" height="${y(a) - y(b)}" fill="${c}" opacity=".08"/>`;
+  $('#line').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="200" preserveAspectRatio="none">${band(0, 30, '#22c55e')}${band(30, 60, '#eab308')}${band(60, 100, '#ef4444')}<polyline fill="none" stroke="#7c6cf0" stroke-width="2" points="${s.map(p => x(p.t) + ',' + y(p.s)).join(' ')}"/>${s.map(p => `<circle cx="${x(p.t)}" cy="${y(p.s)}" r="3" fill="${col(p.s)}"/>`).join('')}</svg>`;
+})();
+</script>
+{% endblock %}

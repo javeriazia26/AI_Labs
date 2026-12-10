@@ -1,0 +1,261 @@
+{% extends "user/base.html" %}
+{% block title %}Settings · Jirzo{% endblock %}
+{% block page_title %}Settings{% endblock %}
+{% block page_subtitle %}Manage your profile, security and preferences{% endblock %}
+
+
+{% block content %}
+<div class="settings-layout">
+
+  <!-- ================= TAB NAV ================= -->
+  <nav class="settings-tabs" aria-label="Settings sections">
+    <button type="button" class="settings-tab" data-tab="personal">
+      <span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 19a7 7 0 0 1 14 0"/></svg></span>
+      Personal Information
+    </button>
+    <button type="button" class="settings-tab" data-tab="security">
+      <span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg></span>
+      Security
+    </button>
+    <button type="button" class="settings-tab" data-tab="notifications">
+      <span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span>
+      Notifications
+    </button>
+    <button type="button" class="settings-tab" data-tab="appearance">
+      <span class="settings-tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span>
+      Appearance
+    </button>
+  </nav>
+
+  <!-- ================= CONTENT ================= -->
+  <div class="settings-content">
+
+    <!-- ---------- PERSONAL INFORMATION ---------- -->
+    <div class="settings-panel" id="panel-personal">
+      <h2 class="settings-panel-title">Personal Information</h2>
+      <p class="settings-panel-sub">Update your profile details and preferences</p>
+
+      <form method="POST" action="{{ url_for('profile.edit_profile') }}" enctype="multipart/form-data">
+        <input type="hidden" name="next" value="settings">
+
+        <div class="profile-header">
+          <label class="avatar-upload">
+            {% if user.picture %}
+              <img class="profile-avatar-lg" id="avatar-preview" src="{{ user.picture }}" alt="{{ user.username }}">
+            {% else %}
+              <div class="profile-avatar-lg profile-avatar-fallback" id="avatar-preview-fallback">{{ ((user.full_name or user.username)[0] | upper) if (user.full_name or user.username) else 'U' }}</div>
+            {% endif %}
+            <span class="avatar-upload-label">Change photo</span>
+            <input type="file" name="profile_picture" id="profile_picture" accept="image/*" hidden>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="full_name">Full name</label>
+          <input class="form-input" type="text" id="full_name" name="full_name" value="{{ user.full_name or '' }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="username">Username</label>
+          <input class="form-input" type="text" id="username" name="username" value="{{ user.username }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="location">Location</label>
+          <input class="form-input" type="text" id="location" name="location" value="{{ user.location or '' }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="bio">Bio</label>
+          <textarea class="form-textarea" id="bio" name="bio" rows="4">{{ user.bio or '' }}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="skill-input">Skills</label>
+          <div class="skills-input-wrap" id="skills-wrap">
+            {% for skill in user.skills %}
+              <span class="skill-chip">
+                <span class="skill-chip-label">{{ skill.skill_name }}</span>
+                <input type="hidden" name="skills" value="{{ skill.skill_name }}">
+                <span class="chip-remove" role="button" aria-label="Remove {{ skill.skill_name }}">&times;</span>
+              </span>
+            {% endfor %}
+            <input type="text" id="skill-input" class="skill-text-input" placeholder="Type a skill and press Enter">
+          </div>
+        </div>
+
+        <div class="profile-edit-actions">
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ---------- SECURITY ---------- -->
+    <div class="settings-panel" id="panel-security">
+      <h2 class="settings-panel-title">Security</h2>
+      <p class="settings-panel-sub">Manage your password and account protection</p>
+
+      <div class="security-row">
+        <div>
+          <div class="security-row-title">Password</div>
+          <div class="security-row-sub">
+            {% if user.pass_hash %}Change your account password
+            {% else %}You signed up with Google. Set a password to also sign in with your email.{% endif %}
+          </div>
+        </div>
+        <div class="security-row-action">
+          {% if user.pass_hash %}
+            <form method="POST" action="{{ url_for('settings.change_password') }}">
+              <button type="submit" class="btn-primary">Change Password</button>
+            </form>
+          {% else %}
+            <a href="{{ url_for('settings.set_password') }}" class="btn-primary">Set Password</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="security-row">
+        <div>
+          <div class="security-row-title">Two-Factor Authentication</div>
+          <div class="security-row-sub">Add an extra layer of security to your account</div>
+        </div>
+        <div class="security-row-action">
+          {% if user.two_factor_enabled %}
+            <span class="badge-enabled">Enabled</span>
+          {% else %}
+            <a href="{{ url_for('settings.enable_2fa') }}" class="btn-primary">Enable 2FA</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- NOTIFICATIONS ---------- -->
+    <div class="settings-panel" id="panel-notifications">
+      <h2 class="settings-panel-title">Notifications</h2>
+      <p class="settings-panel-sub">Choose what updates you want to receive</p>
+
+      <form method="POST" action="{{ url_for('settings.update_notifications') }}">
+        {% set toggles = [
+          ('email_notifications', 'Email Notifications', 'Receive updates via email'),
+          ('push_notifications', 'Push Notifications', 'Browser and mobile push alerts'),
+          ('due_date_reminders', 'Due Date Reminders', 'Alerts before tasks are due'),
+          ('mentions_comments', 'Mentions & Comments', 'When someone mentions you'),
+          ('team_updates', 'Team Updates', 'New members and project changes'),
+          ('weekly_summary', 'Weekly Summary', 'Your productivity report')
+        ] %}
+        {% for field, title, sub in toggles %}
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-row-title">{{ title }}</div>
+              <div class="toggle-row-sub">{{ sub }}</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" name="{{ field }}" aria-label="{{ title }}" {{ 'checked' if user|attr(field) }}>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        {% endfor %}
+
+        <div class="profile-edit-actions">
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ---------- APPEARANCE ---------- -->
+    <div class="settings-panel" id="panel-appearance">
+      <h2 class="settings-panel-title">Appearance</h2>
+      <p class="settings-panel-sub">Choose your preferred theme for the whole app</p>
+
+      <form id="theme-form" method="POST">
+        <div class="appearance-options">
+          <label class="appearance-option">
+            <input type="radio" name="theme" value="light">
+            <span class="appearance-swatch light-swatch"></span><span>Light</span>
+          </label>
+          <label class="appearance-option">
+            <input type="radio" name="theme" value="dark">
+            <span class="appearance-swatch dark-swatch"></span><span>Dark</span>
+          </label>
+        </div>
+        <div class="profile-edit-actions">
+          <button type="submit" class="btn-primary">Save Theme</button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var tabs = document.querySelectorAll('.settings-tab');
+  var panels = document.querySelectorAll('.settings-panel');
+
+  function activate(name) {
+    if (!document.getElementById('panel-' + name)) name = 'personal';
+    tabs.forEach(function (t) { t.classList.toggle('active', t.dataset.tab === name); });
+    panels.forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + name); });
+  }
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      activate(tab.dataset.tab);
+      history.replaceState(null, '', '?tab=' + tab.dataset.tab);
+    });
+  });
+  activate({{ active_tab|tojson }});
+
+  // Appearance theme
+  var saved = 'dark';
+  try { saved = localStorage.getItem('app-theme') || 'dark'; } catch (e) {}
+  document.querySelectorAll('input[name="theme"]').forEach(function (r) { r.checked = (r.value === saved); });
+
+  document.getElementById('theme-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var sel = document.querySelector('input[name="theme"]:checked');
+    var theme = sel ? sel.value : 'dark';
+    try { localStorage.setItem('app-theme', theme); } catch (err) {}
+    document.documentElement.setAttribute('data-theme', theme);
+  });
+
+  // Avatar preview
+  var fileInput = document.getElementById('profile_picture');
+  fileInput.addEventListener('change', function () {
+    if (!fileInput.files || !fileInput.files[0]) return;
+    var url = URL.createObjectURL(fileInput.files[0]);
+    var img = document.getElementById('avatar-preview');
+    var fallback = document.getElementById('avatar-preview-fallback');
+    if (img) {
+      img.src = url;
+    } else if (fallback) {
+      var n = document.createElement('img');
+      n.className = 'profile-avatar-lg'; n.id = 'avatar-preview'; n.alt = 'Profile photo preview'; n.src = url;
+      fallback.replaceWith(n);
+    }
+  });
+
+  // Skills tag input
+  var skillInput = document.getElementById('skill-input');
+  var skillsWrap = document.getElementById('skills-wrap');
+
+  function addSkillChip(name) {
+    name = name.trim();
+    if (!name) return;
+    var chip = document.createElement('span'); chip.className = 'skill-chip';
+    var label = document.createElement('span'); label.className = 'skill-chip-label'; label.textContent = name;
+    var hidden = document.createElement('input'); hidden.type = 'hidden'; hidden.name = 'skills'; hidden.value = name;
+    var remove = document.createElement('span'); remove.className = 'chip-remove'; remove.textContent = '\u00d7';
+    remove.addEventListener('click', function () { chip.remove(); });
+    chip.append(label, hidden, remove);
+    skillsWrap.insertBefore(chip, skillInput);
+  }
+  document.querySelectorAll('.skill-chip .chip-remove').forEach(function (btn) {
+    btn.addEventListener('click', function () { btn.closest('.skill-chip').remove(); });
+  });
+  skillInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault(); addSkillChip(skillInput.value); skillInput.value = '';
+    }
+  });
+  skillInput.form.addEventListener('submit', function () { addSkillChip(skillInput.value); skillInput.value = ''; });
+})();
+</script>
+{% endblock %}

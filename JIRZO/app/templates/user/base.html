@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Jirzo{% endblock %}</title>
+ <link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}">
+<script>try{var t=localStorage.getItem('app-theme');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark')}catch(e){}</script>
+
+{% block styles %}{% endblock %}
+</head>
+<body>
+<aside>
+  <div class="brand">Jirzo</div>
+  <nav aria-label="Main">
+    <a href="/dashboard" class="{{ 'on' if request.path.startswith('/dashboard') }}">Overview</a>
+    <div class="nav-sub">{% block nav_sub %}{% endblock %}</div>
+    <a href="{{ url_for('profile.profile') }}" class="{{ 'on' if request.blueprint == 'profile' }}">Profile</a>
+    <a href="{{ url_for('notification.notifications') }}" class="{{ 'on' if request.blueprint == 'notification' }}">Notifications {% if unread %}<span class="bd">{{ unread }}</span>{% endif %}</a>
+    <a href="{{ url_for('settings.settings') }}" class="{{ 'on' if request.blueprint == 'settings' }}">Settings</a>
+  </nav>
+  {% if user %}
+  <div class="me">
+    <div class="av" style="width:34px;height:34px;font-size:14px">{{ (user.username or 'U')[0]|upper }}</div>
+    <div class="sm"><div>{{ user.username }}</div><a class="m" href="{{ url_for('auth.logout') }}">Log out</a></div>
+  </div>
+  {% endif %}
+</aside>
+<main id="top">
+  <div>
+    <h1>{% block page_title %}{% endblock %}</h1>
+    <p class="m sm">{% block page_subtitle %}{% endblock %}</p>
+  </div>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<div class="flash {{ category }}" role="status">{{ message }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

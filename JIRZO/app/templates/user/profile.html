@@ -1,0 +1,159 @@
+{% extends "user/base.html" %}
+{% block title %}Profile · Jirzo{% endblock %}
+{% block page_title %}Profile{% endblock %}
+{% block page_subtitle %}Your public details{% endblock %}
+
+
+
+{% block content %}
+<div class="profile-card">
+
+  <!-- ================= VIEW MODE ================= -->
+  <div id="profile-view">
+    <div class="profile-header">
+      {% if user.picture %}
+        <img class="profile-avatar" src="{{ user.picture }}" alt="{{ user.username }}">
+      {% else %}
+        <div class="avatar">{{ ((user.full_name or user.username)[0] | upper) if (user.full_name or user.username) else "U" }}</div>
+      {% endif %}
+
+      <div class="profile-header-info">
+        <h2 class="profile-name" style="font-size:22px">{{ user.full_name or user.username }}</h2>
+        <div class="profile-username">@{{ user.username }}</div>
+        {% if user.location %}
+          <div class="profile-location">
+            <svg class="profile-location-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6-5.7 6-11a6 6 0 1 0-12 0c0 5.3 6 11 6 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <span>{{ user.location }}</span>
+          </div>
+        {% endif %}
+      </div>
+
+      <button type="button" class="btn-primary" id="edit-profile-btn">Edit Profile</button>
+    </div>
+
+    <div class="profile-section">
+      <h3 class="profile-section-title">Bio</h3>
+      {% if user.bio %}
+        <p class="profile-bio">{{ user.bio }}</p>
+      {% else %}
+        <p class="profile-bio profile-bio-empty">No bio added yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ================= EDIT MODE ================= -->
+  <form id="profile-edit" class="profile-edit-form" method="POST"
+        action="{{ url_for('profile.edit_profile') }}" enctype="multipart/form-data" hidden>
+
+    <div class="profile-header">
+      <label class="avatar-upload">
+        {% if user.picture %}
+          <img class="profile-avatar-lg" id="avatar-preview-edit" src="{{ user.picture }}" alt="Profile photo preview">
+        {% else %}
+          <div class="profile-avatar-lg profile-avatar-fallback" id="avatar-preview-fallback">{{ ((user.full_name or user.username)[0] | upper) if (user.full_name or user.username) else "U" }}</div>
+        {% endif %}
+        <span class="avatar-upload-label">Change photo</span>
+        <input type="file" name="profile_picture" id="profile_picture" accept="image/*" hidden>
+      </label>
+
+      <div class="profile-header-info">
+        <div class="form-group">
+          <label class="form-label" for="full_name">Full name</label>
+          <input class="form-input" type="text" id="full_name" name="full_name" value="{{ user.full_name or '' }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="username">Username</label>
+          <input class="form-input" type="text" id="username" name="username" value="{{ user.username }}">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="location">Location</label>
+      <input class="form-input" type="text" id="location" name="location" value="{{ user.location or '' }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="bio">Bio</label>
+      <textarea class="form-textarea" id="bio" name="bio" rows="4">{{ user.bio or '' }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="skill-input">Skills</label>
+      <div class="skills-input-wrap" id="skills-wrap">
+        {% for skill in user.skills %}
+          <span class="skill-chip">
+            <span class="skill-chip-label">{{ skill.skill_name }}</span>
+            <input type="hidden" name="skills" value="{{ skill.skill_name }}">
+            <span class="chip-remove" role="button" aria-label="Remove {{ skill.skill_name }}">&times;</span>
+          </span>
+        {% endfor %}
+        <input type="text" id="skill-input" class="skill-text-input" placeholder="Type a skill and press Enter">
+      </div>
+    </div>
+
+    <div class="profile-edit-actions">
+      <button type="button" class="btn-secondary" id="cancel-edit-btn">Cancel</button>
+      <button type="submit" class="btn-primary">Save Changes</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var viewEl = document.getElementById('profile-view');
+  var editEl = document.getElementById('profile-edit');
+
+  document.getElementById('edit-profile-btn').addEventListener('click', function () {
+    viewEl.hidden = true; editEl.hidden = false;
+  });
+  document.getElementById('cancel-edit-btn').addEventListener('click', function () {
+    editEl.hidden = true; viewEl.hidden = false;
+  });
+
+  // Avatar preview
+  var fileInput = document.getElementById('profile_picture');
+  fileInput.addEventListener('change', function () {
+    if (!fileInput.files || !fileInput.files[0]) return;
+    var url = URL.createObjectURL(fileInput.files[0]);
+    var img = document.getElementById('avatar-preview-edit');
+    var fallback = document.getElementById('avatar-preview-fallback');
+    if (img) {
+      img.src = url;
+    } else if (fallback) {
+      var n = document.createElement('img');
+      n.className = 'profile-avatar-lg'; n.id = 'avatar-preview-edit'; n.alt = 'Profile photo preview'; n.src = url;
+      fallback.replaceWith(n);
+    }
+  });
+
+  // Skills tag input
+  var skillInput = document.getElementById('skill-input');
+  var skillsWrap = document.getElementById('skills-wrap');
+
+  function addSkillChip(name) {
+    name = name.trim();
+    if (!name) return;
+    var chip = document.createElement('span'); chip.className = 'skill-chip';
+    var label = document.createElement('span'); label.className = 'skill-chip-label'; label.textContent = name;
+    var hidden = document.createElement('input'); hidden.type = 'hidden'; hidden.name = 'skills'; hidden.value = name;
+    var remove = document.createElement('span'); remove.className = 'chip-remove'; remove.textContent = '\u00d7';
+    remove.addEventListener('click', function () { chip.remove(); });
+    chip.append(label, hidden, remove);
+    skillsWrap.insertBefore(chip, skillInput);
+  }
+
+  document.querySelectorAll('.skill-chip .chip-remove').forEach(function (btn) {
+    btn.addEventListener('click', function () { btn.closest('.skill-chip').remove(); });
+  });
+  skillInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault(); addSkillChip(skillInput.value); skillInput.value = '';
+    }
+  });
+  editEl.addEventListener('submit', function () { addSkillChip(skillInput.value); skillInput.value = ''; });
+})();
+</script>
+{% endblock %}
