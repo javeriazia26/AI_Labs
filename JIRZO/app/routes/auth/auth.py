@@ -215,6 +215,7 @@ def login():
     if trusted_device:
         trusted_device.last_used_at = now
         db.session.commit()
+
         return _complete_login(user, cookie_name, device_token)
 
     # 7. unknown device + 2FA: device verification
@@ -223,6 +224,8 @@ def login():
         send_alert_email(user.email_id)
         audit_log_action("unauthorized-device-login", "credential", user_id=user.user_id, username=user.username)
         audit_log_action("sent-alert-email", "email", user_id=user.user_id, username=user.username)
+        record_login_event(user, "unauthorized-device", success=False,
+                       known_device=False, trusted_device_id=None)
         create_notification(user_id=user.user_id, title="Unauthorized Device Login",
                             message="An unauthorized device attempted to log in to your account.",
                             notification_type="security")
@@ -249,6 +252,8 @@ def login():
         when=datetime.utcnow(),
         reset_url=url_for("auth.forgot_password", _external=True),
     )
+    record_login_event(user, "unauthorized-device", success=True,
+            known_device=False, trusted_device_id=None)
     audit_log_action("unauthorized-device-login", "credential", user_id=user.user_id, username=user.username)
     audit_log_action("sent-device-confirmation", "email", user_id=user.user_id, username=user.username)
     create_notification(user_id=user.user_id, title="New device signed in",

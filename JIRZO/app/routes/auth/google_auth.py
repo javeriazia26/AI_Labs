@@ -85,14 +85,14 @@ def generate_google_username(email):
 def google_login():
     session["google_auth_action"] = "login"
     redirect_uri = url_for("google_auth.google_callback", _external=True)
-    return oauth.google.authorize_redirect(redirect_uri)
+    return google_client().authorize_redirect(redirect_uri)
 
 
 @google_auth_bp.route("/register/google")
 def google_register():
     session["google_auth_action"] = "register"
     redirect_uri = url_for("google_auth.google_callback", _external=True)
-    return oauth.google.authorize_redirect(redirect_uri)
+    return google_client().authorize_redirect(redirect_uri)
 
 
 @google_auth_bp.route("/login/google/callback")
@@ -100,7 +100,7 @@ def google_callback():
     auth_action = session.pop("google_auth_action", "login")
 
     try:
-        token = oauth.google.authorize_access_token()
+        token = google_client().authorize_access_token()
         user_info = token.get("userinfo")
 
         if not user_info:
