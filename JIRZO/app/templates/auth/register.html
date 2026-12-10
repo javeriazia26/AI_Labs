@@ -1,1 +1,114 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create your account</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body class="auth-body">
+  <div class="auth-wrap">
+
+    <div class="auth-brand" aria-label="Jirzo brand">
+      <img class="auth-logo" src="{{ url_for('static', filename='images/image.png') }}" alt="Jirzo logo">
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-title">Create your account</div>
+      <div class="auth-subtitle">Start tracking your login activity.</div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="auth-flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="auth-form-group">
+          <label class="auth-label" for="username">Username</label>
+          {{ form.username(class="auth-input", id="username", placeholder="alex_chen") }}
+          {% if form.username.errors %}
+            <div class="auth-field-error">{{ form.username.errors[0] }}</div>
+          {% endif %}
+        </div>
+
+        <div class="auth-form-group">
+          <label class="auth-label" for="email">Email</label>
+          {{ form.email(class="auth-input", id="email", placeholder="you@gmail.com") }}
+          {% if form.email.errors %}
+            <div class="auth-field-error">{{ form.email.errors[0] }}</div>
+          {% endif %}
+        </div>
+
+        <div class="auth-form-group">
+          <label class="auth-label" for="password">Password</label>
+          <div class="auth-input-wrap">
+            {{ form.password(class="auth-input", id="password", placeholder="Min 8 characters", type="password") }}
+            <button type="button" class="auth-toggle-visibility" data-toggle-for="password">&#128065;</button>
+          </div>
+          {% if form.password.errors %}
+            <div class="auth-field-error">{{ form.password.errors[0] }}</div>
+          {% endif %}
+          <div class="auth-password-rules">Use 8+ characters with a mix of letters and numbers.</div>
+        </div>
+
+        {% if form.confirm_password is defined %}
+        <div class="auth-form-group">
+          <label class="auth-label" for="confirm_password">Confirm password</label>
+          <div class="auth-input-wrap">
+            {{ form.confirm_password(class="auth-input", id="confirm_password", placeholder="Re-enter your password", type="password") }}
+            <button type="button" class="auth-toggle-visibility" data-toggle-for="confirm_password">&#128065;</button>
+          </div>
+          {% if form.confirm_password.errors %}
+            <div class="auth-field-error">{{ form.confirm_password.errors[0] }}</div>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="auth-benefits">
+          <div class="auth-benefit"><span class="auth-benefit-check">&#10003;</span> Unlimited tasks &amp; projects</div>
+          <div class="auth-benefit"><span class="auth-benefit-check">&#10003;</span> Team collaboration</div>
+          <div class="auth-benefit"><span class="auth-benefit-check">&#10003;</span> Analytics &amp; reporting</div>
+        </div>
+
+        <button type="submit" class="auth-btn-primary">Create Account</button>
+
+        <div class="auth-divider">or Sign Up with</div>
+        <a href="{{ url_for('google_auth.google_register') }}" class="auth-social-btn" aria-label="Continue with Google">
+          <span class="auth-social-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Google logo">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.7 1.22 9.18 3.62l6.81-6.81C35.62 2.64 30.27 0 24 0 14.64 0 6.5 5.38 2.56 13.22l7.9 6.12C12.15 13.97 17.4 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.5 24.55c0-1.6-.14-3.13-.4-4.6H24v8.73h12.8c-.56 2.97-2.2 5.49-4.69 7.18l7.62 5.91C43.7 37.82 46.5 31.7 46.5 24.55z"/>
+              <path fill="#FBBC05" d="M24 47c6.42 0 11.8-2.13 15.73-5.78l-7.62-5.91c-2.1 1.41-4.8 2.23-8.11 2.23-6.6 0-12.2-4.46-14.18-10.46L.62 20.9A23.5 23.5 0 0 0 24 47z"/>
+              <path fill="#34A853" d="M9.82 35.87A15.5 15.5 0 0 1 8.4 24c0-1.68.3-3.3.82-4.87L.62 12.9A23.6 23.6 0 0 0 0 24c0 3.82.92 7.44 2.56 10.68l7.26-5.81z"/>
+            </svg>
+          </span>
+          Sign Up with Google
+        </a>
+      </form>
+
+      <div class="auth-switch">
+        Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+      </div>
+    </div>
+
+    <div class="auth-footer">
+      By continuing you agree to our Terms of Service &amp; Privacy Policy.
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.auth-toggle-visibility').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = document.getElementById(btn.dataset.toggleFor);
+        input.type = input.type === 'password' ? 'text' : 'password';
+      });
+    });
+  </script>
+</body>
+</html>

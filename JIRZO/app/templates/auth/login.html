@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body class="auth-body">
+  <div class="auth-wrap">
+
+    <div class="auth-brand" aria-label="Jirzo brand">
+      <img class="auth-logo" src="{{ url_for('static', filename='images/image.png') }}" alt="Jirzo logo">
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-title">Welcome back</div>
+      <div class="auth-subtitle">Sign in to continue to your workspace.</div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="auth-flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="auth-form-group">
+          <label class="auth-label" for="email">Email</label>
+          {{ form.email(class="auth-input", id="email", placeholder="you@company.com") }}
+          {% if form.email.errors %}
+            <div class="auth-field-error">{{ form.email.errors[0] }}</div>
+          {% endif %}
+        </div>
+
+        <div class="auth-form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label class="auth-label" for="password" style="margin-bottom:0;">Password</label>
+            <a href="{{ url_for('auth.forgot_password') }}" style="font-size:12.5px; color:#2563EB; text-decoration:none; font-weight:600;">Forgot password?</a>
+          </div>
+          <div class="auth-input-wrap" style="margin-top:6px;">
+            {{ form.password(class="auth-input", id="password", placeholder="Enter your password", type="password") }}
+            <button type="button" class="auth-toggle-visibility" data-toggle-for="password">&#128065;</button>
+          </div>
+          {% if form.password.errors %}
+            <div class="auth-field-error">{{ form.password.errors[0] }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="auth-btn-primary">Sign In</button>
+
+        <div class="auth-divider">or Sign In with</div>
+        <a href="{{ url_for('google_auth.google_login') }}" class="auth-social-btn" aria-label="Continue with Google">
+          <span class="auth-social-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Google logo">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.7 1.22 9.18 3.62l6.81-6.81C35.62 2.64 30.27 0 24 0 14.64 0 6.5 5.38 2.56 13.22l7.9 6.12C12.15 13.97 17.4 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.5 24.55c0-1.6-.14-3.13-.4-4.6H24v8.73h12.8c-.56 2.97-2.2 5.49-4.69 7.18l7.62 5.91C43.7 37.82 46.5 31.7 46.5 24.55z"/>
+              <path fill="#FBBC05" d="M24 47c6.42 0 11.8-2.13 15.73-5.78l-7.62-5.91c-2.1 1.41-4.8 2.23-8.11 2.23-6.6 0-12.2-4.46-14.18-10.46L.62 20.9A23.5 23.5 0 0 0 24 47z"/>
+              <path fill="#34A853" d="M9.82 35.87A15.5 15.5 0 0 1 8.4 24c0-1.68.3-3.3.82-4.87L.62 12.9A23.6 23.6 0 0 0 0 24c0 3.82.92 7.44 2.56 10.68l7.26-5.81z"/>
+            </svg>
+          </span>
+          Continue with Google
+        </a>
+      </form>
+
+      <div class="auth-switch">
+        <span>New here?</span>
+        <a href="{{ url_for('auth.register') }}">Register now</a>
+      </div>
+    </div>
+
+    <div class="auth-footer">
+      By continuing you agree to our Terms of Service &amp; Privacy Policy.
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.auth-toggle-visibility').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = document.getElementById(btn.dataset.toggleFor);
+        input.type = input.type === 'password' ? 'text' : 'password';
+      });
+    });
+  </script>
+</body>
+</html>

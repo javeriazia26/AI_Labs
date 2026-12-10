@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jirzo — Login security</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #eef1f5;
+      --surface: #ffffff;
+      --surface-muted: #f5f7fa;
+      --text: #17263d;
+      --muted: #657184;
+      --border: #d8dee8;
+      --accent: #233f67;
+      --accent-hover: #192f50;
+      --accent-soft: #e9eef5;
+      --green: #26734d;
+      --green-bg: #eaf5ee;
+      --amber: #946313;
+      --amber-bg: #fbf3df;
+      --orange: #a65325;
+      --orange-bg: #fff0e8;
+      --red: #a3333d;
+      --red-bg: #fae9eb;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--page); }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--page);
+      color: var(--text);
+      font: 15px/1.6 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: inherit; }
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner, main, .footer-inner {
+      width: min(1080px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+    .header-inner {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -.03em;
+    }
+    .brand-mark {
+      width: 27px;
+      height: 27px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .header-note { color: var(--muted); font-size: 13px; }
+    main { padding: 54px 0 72px; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(360px, .92fr);
+      align-items: center;
+      gap: 56px;
+    }
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 { line-height: 1.25; }
+    h1 {
+      max-width: 570px;
+      margin: 0;
+      font-size: clamp(34px, 4vw, 47px);
+      font-weight: 650;
+      letter-spacing: -.045em;
+    }
+    .hero-copy {
+      max-width: 520px;
+      margin: 18px 0 25px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 17px;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .button.secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .button.secondary:hover { background: var(--surface-muted); border-color: #b9c5cd; }
+    .button:focus-visible, .scenario-button:focus-visible {
+      outline: 3px solid #a9b9cf;
+      outline-offset: 2px;
+    }
+
+    .demo {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      box-shadow: 0 5px 18px rgba(30, 47, 61, .05);
+    }
+    .demo-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-muted);
+    }
+    .demo-title { font-size: 14px; font-weight: 650; }
+    .demo-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .demo-body { padding: 18px; }
+    .scenario-label {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .scenarios { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 17px; }
+    .scenario-button {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--surface);
+      color: #53616e;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .scenario-button[aria-pressed="true"] {
+      border-color: #a9b9cf;
+      background: var(--accent-soft);
+      color: #233f67;
+      font-weight: 650;
+    }
+    .scenario-description {
+      min-height: 48px;
+      margin: 0 0 12px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 550;
+    }
+    .signals {
+      min-height: 112px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--border);
+    }
+    .signals li {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 8px 0;
+      border-bottom: 1px solid #edf0f2;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .signals li strong { color: var(--text); font-weight: 650; }
+    .signals .none { color: var(--muted); }
+    .risk-summary {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 15px;
+      margin: 17px 0 8px;
+    }
+    .risk-caption { color: var(--muted); font-size: 12px; }
+    .risk-number { font-size: 27px; line-height: 1.1; font-weight: 700; letter-spacing: -.04em; }
+    .risk-number small { color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: 0; }
+    .risk-track { height: 8px; overflow: hidden; border-radius: 4px; background: #e7ebf0; }
+    .risk-fill { width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .35s ease, background .2s ease; }
+    .risk-scale { display: flex; justify-content: space-between; margin-top: 5px; color: #87939d; font-size: 10px; }
+    .decision-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 15px;
+      padding-top: 13px;
+      border-top: 1px solid var(--border);
+    }
+    .decision-label { color: var(--muted); font-size: 12px; }
+    .decision {
+      display: inline-block;
+      padding: 4px 9px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .demo-note { margin: 12px 0 0; color: #82909a; font-size: 11px; }
+
+    .section {
+      margin-top: 76px;
+      padding-top: 30px;
+      border-top: 1px solid var(--border);
+    }
+    .section-heading { max-width: 650px; margin-bottom: 25px; }
+    h2 { margin: 0 0 9px; font-size: 25px; font-weight: 650; letter-spacing: -.025em; }
+    .section-heading p, .section-copy { margin: 0; color: var(--muted); }
+    .two-column { display: grid; grid-template-columns: .85fr 1.15fr; gap: 50px; }
+    .signal-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .signal-table td { padding: 9px 0; border-bottom: 1px solid var(--border); }
+    .signal-table td:last-child { color: var(--text); text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px 28px;
+      margin: 27px 0 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: step;
+    }
+    .steps li {
+      counter-increment: step;
+      padding-top: 12px;
+      border-top: 2px solid #b8c4d3;
+    }
+    .steps li::before {
+      content: "0" counter(step);
+      display: block;
+      margin-bottom: 8px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .05em;
+    }
+    .steps h3 { margin: 0 0 5px; font-size: 15px; font-weight: 650; }
+    .steps p { margin: 0; color: var(--muted); font-size: 13px; }
+    .decision-list { display: grid; gap: 8px; margin-top: 22px; }
+    .decision-item {
+      display: grid;
+      grid-template-columns: 105px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--level);
+      border-radius: 5px;
+      background: var(--surface);
+      font-size: 13px;
+    }
+    .decision-item strong { font-size: 13px; }
+    .decision-item span { color: var(--muted); }
+    .data-note {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+    }
+    .data-note p { margin: 0; color: var(--muted); font-size: 13px; }
+    .data-note strong { display: block; margin-bottom: 6px; color: var(--text); font-size: 14px; }
+    .cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 76px;
+      padding: 25px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .cta h2 { margin: 0; font-size: 21px; }
+    footer { padding: 22px 0; color: #84909a; font-size: 12px; }
+    @media (max-width: 800px) {
+      .hero, .two-column, .data-note { grid-template-columns: 1fr; }
+      .hero { gap: 32px; }
+      .two-column { gap: 24px; }
+      .steps { grid-template-columns: repeat(2, 1fr); }
+      .hero-copy { font-size: 16px; }
+    }
+    @media (max-width: 520px) {
+      .header-inner, main, .footer-inner { width: min(100% - 28px, 1080px); }
+      main { padding-top: 35px; }
+      .header-note { display: none; }
+      h1 { font-size: 34px; }
+      .steps { grid-template-columns: 1fr; gap: 17px; }
+      .decision-item { grid-template-columns: 85px 1fr; }
+      .cta { align-items: flex-start; flex-direction: column; }
+      .demo-body { padding: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Jirzo home"><span class="brand-mark">J</span> Jirzo</a>
+      <span class="header-note">Adaptive login security</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Login security</p>
+        <h1>Security checks that adapt to each sign-in.</h1>
+        <p class="hero-copy">Jirzo checks the context of a login, including its device, location, time and recent account activity. Familiar sign-ins stay simple. Unusual activity can trigger an additional verification step or a block.</p>
+        <div class="actions">
+          <a class="button" href="{{ url_for('auth.login') }}">Log in</a>
+          <a class="button secondary" href="{{ url_for('auth.register') }}">Create an account</a>
+        </div>
+      </div>
+
+      <section class="demo" aria-label="Interactive login risk example" aria-live="polite">
+        <div class="demo-header">
+          <span class="demo-title">Login risk assessment</span>
+          <span class="demo-status"><span class="status-dot"></span> Example assessment</span>
+        </div>
+        <div class="demo-body">
+          <span class="scenario-label">Select a sign-in scenario</span>
+          <div class="scenarios" id="scenarios" role="group" aria-label="Sign-in scenarios"></div>
+          <p class="scenario-description" id="description">Your usual laptop, mid-morning, same city.</p>
+          <ul class="signals" id="signals"></ul>
+          <div class="risk-summary">
+            <span class="risk-caption">Calculated risk score</span>
+            <span class="risk-number"><span id="score">0</span> <small>/ 100</small></span>
+          </div>
+          <div class="risk-track" role="progressbar" aria-label="Risk score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="riskProgress">
+            <div class="risk-fill" id="riskFill"></div>
+          </div>
+          <div class="risk-scale"><span>0</span><span>30</span><span>60</span><span>80</span><span>100</span></div>
+          <div class="decision-row">
+            <span class="decision-label">Suggested action</span>
+            <span class="decision" id="decision">Allow sign-in</span>
+          </div>
+          <p class="demo-note">Illustrative scenarios using the configured risk weights.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="section">
+      <div class="two-column">
+        <div class="section-heading">
+          <p class="eyebrow">01 / Risk signals</p>
+          <h2>What Jirzo checks</h2>
+          <p>Each signal contributes to the overall risk score. Higher weights indicate signals that may require closer attention.</p>
+        </div>
+        <table class="signal-table" aria-label="Risk signal weights">
+          <tbody>
+            <tr><td>Impossible travel</td><td>30 points</td></tr>
+            <tr><td>New device</td><td>25 points</td></tr>
+            <tr><td>New country</td><td>20 points</td></tr>
+            <tr><td>VPN in use</td><td>12 points</td></tr>
+            <tr><td>Unusual sign-in hour</td><td>10 points</td></tr>
+            <tr><td>Each incorrect password</td><td>7 points</td></tr>
+            <tr><td>Each code request</td><td>5 points</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <p class="eyebrow">02 / Assessment flow</p>
+        <h2>Rules first, model as a second check</h2>
+        <p>Security rules establish the minimum response. A decision-tree model can recommend a stricter action, but it cannot reduce the protection required by the rules or override an account lockout.</p>
+      </div>
+      <ol class="steps">
+        <li><h3>Check account limits</h3><p>Five incorrect passwords or three code requests trigger an account lockout.</p></li>
+        <li><h3>Apply security rules</h3><p>A new country or impossible travel is sent for review.</p></li>
+        <li><h3>Calculate the score</h3><p>Detected signals add points, with the total capped at 100.</p></li>
+        <li><h3>Evaluate with the model</h3><p>If the rules allow the login but the model score is 40 or higher, additional verification is required.</p></li>
+        <li><h3>Determine the response</h3><p>The final action also considers whether two-factor authentication is enabled.</p></li>
+        <li><h3>Save the event</h3><p>The sign-in details, risk score and assessment result are recorded for review.</p></li>
+      </ol>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <p class="eyebrow">03 / Response levels</p>
+        <h2>How the score affects a login</h2>
+        <p>The score maps to a response level. These thresholds describe the current policy configuration.</p>
+      </div>
+      <div class="decision-list">
+        <div class="decision-item" style="--level: var(--green)"><strong>0–29 · Low</strong><span>Allow the login. A new device still requires an authenticator code when 2FA is enabled.</span></div>
+        <div class="decision-item" style="--level: #c18b28"><strong>30–59 · Medium</strong><span>Request a verification code, or prompt the user to enable 2FA.</span></div>
+        <div class="decision-item" style="--level: var(--orange)"><strong>60–79 · High</strong><span>Flag the sign-in and send an email alert.</span></div>
+        <div class="decision-item" style="--level: var(--red)"><strong>80–100 · Critical</strong><span>Block the sign-in.</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <p class="eyebrow">04 / Account data</p>
+        <h2>What gets recorded</h2>
+      </div>
+      <div class="data-note">
+        <div>
+          <strong>Login context</strong>
+          <p>Browser, operating system, IP address, sign-in time and whether the device is marked as trusted are recorded as part of the login event.</p>
+        </div>
+        <div>
+          <strong>Credential protection and current status</strong>
+          <p>Passwords and one-time codes are stored as hashes, while authenticator secrets are encrypted. Jirzo is currently running in shadow mode: it records risk assessments, but those decisions do not yet change login access.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <h2>Sign in to your Jirzo account</h2>
+      <div class="actions">
+        <a class="button" href="{{ url_for('auth.login') }}">Log in</a>
+        <a class="button secondary" href="{{ url_for('auth.register') }}">Create an account</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">Jirzo · Adaptive login security</div>
+  </footer>
+
+  <script>
+    (function () {
+      const scenarios = [
+        { name: "Usual laptop", description: "Your usual laptop, mid-morning, from your usual city.", signals: [] },
+        { name: "New phone", description: "A phone that has not been used before, signing in at 2 am.", signals: [["New device", 25], ["Unusual sign-in hour", 10]] },
+        { name: "New country", description: "A new country is detected shortly after your previous sign-in.", signals: [["New device", 25], ["New country", 20], ["Impossible travel", 30]] },
+        { name: "VPN detected", description: "The unusual sign-in also appears to be using a VPN.", signals: [["New device", 25], ["New country", 20], ["Impossible travel", 30], ["VPN in use", 12]] }
+      ];
+
+      const scenarioContainer = document.getElementById("scenarios");
+      const description = document.getElementById("description");
+      const signalsList = document.getElementById("signals");
+      const scoreElement = document.getElementById("score");
+      const fill = document.getElementById("riskFill");
+      const decision = document.getElementById("decision");
+      const progress = document.getElementById("riskProgress");
+
+      function getDecision(score) {
+        if (score < 30) return { label: "Allow sign-in", color: "var(--green)", background: "var(--green-bg)" };
+        if (score < 60) return { label: "Request verification", color: "var(--amber)", background: "var(--amber-bg)" };
+        if (score < 80) return { label: "Flag and alert", color: "var(--orange)", background: "var(--orange-bg)" };
+        return { label: "Block sign-in", color: "var(--red)", background: "var(--red-bg)" };
+      }
+
+      function renderScenario(index) {
+        const scenario = scenarios[index];
+        const total = Math.min(100, scenario.signals.reduce((sum, signal) => sum + signal[1], 0));
+        const result = getDecision(total);
+
+        Array.from(scenarioContainer.children).forEach((button, buttonIndex) => {
+          button.setAttribute("aria-pressed", String(buttonIndex === index));
+        });
+
+        description.textContent = scenario.description;
+        signalsList.replaceChildren();
+
+        if (scenario.signals.length === 0) {
+          const item = document.createElement("li");
+          item.className = "none";
+          item.textContent = "No unusual signals detected";
+          signalsList.appendChild(item);
+        } else {
+          scenario.signals.forEach(([name, points]) => {
+            const item = document.createElement("li");
+            const label = document.createElement("span");
+            const value = document.createElement("strong");
+            label.textContent = name;
+            value.textContent = "+" + points;
+            item.append(label, value);
+            signalsList.appendChild(item);
+          });
+        }
+
+        scoreElement.textContent = total;
+        fill.style.width = total + "%";
+        fill.style.background = result.color;
+        progress.setAttribute("aria-valuenow", String(total));
+        decision.textContent = result.label;
+        decision.style.color = result.color;
+        decision.style.background = result.background;
+        decision.style.borderColor = result.background;
+      }
+
+      scenarios.forEach((scenario, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "scenario-button";
+        button.textContent = scenario.name;
+        button.setAttribute("aria-pressed", "false");
+        button.addEventListener("click", () => renderScenario(index));
+        scenarioContainer.appendChild(button);
+      });
+
+      renderScenario(0);
+    })();
+  </script>
+</body>
+</html>
