@@ -2,13 +2,15 @@
 import io
 import time
 
-from flask import Blueprint, Response, abort, session
+from flask import Blueprint, Response, abort, make_response, session
 from PIL import Image, ImageOps
 
 from app import db
 from app.models import User
 
 avatar_bp = Blueprint("avatar", __name__)
+ALLOWED = {"image/png", "image/jpeg", "image/webp", "image/gif"}
+
 
 MAX_UPLOAD_BYTES = 2 * 1024 * 1024      # 2 MB
 MAX_PIXELS = 25_000_000                 # guards against decompression bombs
@@ -50,14 +52,13 @@ def save_avatar(user, file):
 
 @avatar_bp.route("/avatar/<int:user_id>")
 def avatar(user_id):
-    """Serve a user's profile picture to any logged-in user."""
-    if "user_id" not in session:
-        abort(401)
-
+    if session.get("user_id") != user_id:
+        abort(404)                                   # 404, so it doesn't reveal which ids exist
     user = db.session.get(User, user_id)
-    if not user or not user.avatar_data:
+    if not user or not user.avatar_data or user.avatar_mime not in ALLOWED:
         abort(404)
-
-    response = Response(user.avatar_data, mimetype=user.avatar_mime or "image/jpeg")
-    response.headers["Cache-Control"] = "private, max-age=86400"
-    return response
+    resp = make_response(user.avatar_data)
+    resp.headers["Content-Type"] = user.avatar_mime
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["Cache-Control"] = "private, max-age=3600"
+    return resp
