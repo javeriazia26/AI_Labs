@@ -131,7 +131,7 @@ def enable_2fa():
 
     if user.two_factor_enabled:
         flash("Two-factor authentication is already enabled.", "info")
-        return redirect(url_for("settings.settings"))
+        return render_template("user/setup_2fa.html", user=user)
 
     secret, qr_code = start_2fa_setup(user)
     session["pending_2fa_secret"] = secret  # temporary, until verified
