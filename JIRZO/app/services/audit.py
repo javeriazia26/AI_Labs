@@ -9,10 +9,7 @@ from datetime import datetime
 ip_address=client_ip()
 
 def audit_log_action(action, entity, user_id=None, username=None):
-    """
-    Write one audit row. An audit failure is logged but never breaks the request.
-    Same call as before: audit_log_action("login", "credential", user_id=..., username=...)
-    """
+
     now = datetime.now()  # local time, same as the old function (switch to UTC later if you want)
     if has_request_context():
         if username is None:

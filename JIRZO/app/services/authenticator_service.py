@@ -55,7 +55,7 @@ def decrypt_secret(encrypted_secret):
 # CREATE PROVISIONING URI
 # =========================================================
 
-def generate_provisioning_uri(secret, email, issuer_name="jirflux"):
+def generate_provisioning_uri(secret, email, issuer_name="Jirzo"):
     """
     Generate the URI that will be converted into
     a QR code for Google Authenticator,

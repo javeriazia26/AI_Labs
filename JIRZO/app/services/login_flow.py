@@ -66,22 +66,7 @@ def action_to_apply(result) -> str:
 
 
 def record_login_event(user, method, *, success, known_device, trusted_device_id=None):
-    """
-    Score a login with the risk engine and save it as a LoginEvent.
 
-    Rules for the caller:
-      * Call it AFTER the route's own db.session.commit(). A failure here rolls the
-        session back, which would also discard changes the route has not committed yet.
-      * Failed password: call it after password_attempt is incremented and committed,
-        so the stored count includes this failure.
-      * Correct password: call it BEFORE password_attempt is reset to 0, so the event
-        keeps the count of failures that led up to this login.
-      * Pass method="password" or "google". `success` means the credentials were accepted.
-
-    Never raises. Returns the engine result, or None if the mode is 'off' or scoring or
-    saving failed. Routes should not read the result directly: use action_to_apply(result),
-    which is 'allow' in shadow mode, so shadow mode cannot change what a user sees.
-    """
     mode = risk_mode()
     if mode == "off":
         return None

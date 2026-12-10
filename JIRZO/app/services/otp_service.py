@@ -125,7 +125,8 @@ def send_resend_otp(user_id, purpose):
         return "Unable to create OTP. Please try again later.", "error"
 
     message, category = sender(user.email_id, otp)
-    
+    print("SENDER:", sender, sender.__module__)
+
 
     if category == "error":
         # Delete the OTP because the email wasn't sent

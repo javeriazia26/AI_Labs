@@ -1,9 +1,8 @@
 
-from email.mime import message
-import os
 import smtplib
 from email.message import EmailMessage
 from flask import current_app
+
 
 def _app_name():
     # Optional: add APP_NAME to config.py to change the name used in emails.
@@ -19,12 +18,7 @@ def _send(email, subject, body, success_msg, fail_msg):
         message["To"] = email
         message.set_content(body)
 
-        if os.getenv("MAIL_MODE") == "console":
-            print(f"\n--- EMAIL (not sent) ---\nTo: {email}\nSubject: {subject}\n\n{body}\n------------------------\n")
-            return success_msg, "success"
-        
         port = int(cfg["MAIL_PORT"])
-
         if port == 465:
             smtp_cm = smtplib.SMTP_SSL(cfg["MAIL_SERVER"], port, timeout=30)
         else:
@@ -35,11 +29,11 @@ def _send(email, subject, body, success_msg, fail_msg):
                 smtp.starttls()
             smtp.login(cfg["MAIL_USERNAME"], cfg["MAIL_PASSWORD"])
             smtp.send_message(message)
-            
+
+        return success_msg, "success"
     except Exception:
         current_app.logger.exception("Email send failed (subject: %s)", subject)
         return fail_msg, "error"
-
 
 # =========================================================
 # OTP emails (the code is in the body, so never log the body)
@@ -96,11 +90,7 @@ If this wasn't you, don't share the code and secure your account right away
 # =========================================================
 
 def send_alert_email(email, subject="Alert: Unauthorized Login Attempt", body=None):
-    """
-    Called as send_alert_email(email) it sends the default alert.
-    Pass subject and body to describe a specific event (what happened, when,
-    roughly where, which device) so the user can tell a real alert from noise.
-    """
+
     if body is None:
         body = f"""Hi, {email}
 We noticed an unauthorized login attempt to your {_app_name()} account.
