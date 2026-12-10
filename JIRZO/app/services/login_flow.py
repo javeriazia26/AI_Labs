@@ -7,6 +7,7 @@ from flask import current_app, request
 from app import db
 from app.models import LoginEvent
 from app.risk_engine.engine import evaluate_login
+from app.services.geo_service import lookup_ip
 from app.services.request_info import client_ip
 
 try:
@@ -27,6 +28,13 @@ def _local_hour() -> int:
         log.warning("time zone %r not found, using UTC", name)
         return datetime.now(timezone.utc).hour
 
+def _local_now() -> datetime:
+    """Current time in the app's time zone (APP_TIMEZONE), saved without tzinfo."""
+    name = current_app.config.get("APP_TIMEZONE", "UTC")
+    try:
+        return datetime.now(ZoneInfo(name)).replace(tzinfo=None)
+    except ZoneInfoNotFoundError:
+        return datetime.now(timezone.utc).replace(tzinfo=None)
 
 def _device_fields() -> dict:
     """Raw user agent for investigations, plus browser and OS families (no version numbers)."""
@@ -34,6 +42,7 @@ def _device_fields() -> dict:
     fields = {"device_info": ua_string, "browser_info": None, "os_info": None}
     if parse_user_agent and ua_string:
         ua = parse_user_agent(ua_string)
+
         fields["browser_info"] = (ua.browser.family or "")[:255] or None
         fields["os_info"] = (ua.os.family or "")[:255] or None
     return fields
@@ -41,6 +50,7 @@ def _device_fields() -> dict:
 
 def _known_countries(user_id) -> list:
     rows = (db.session.query(LoginEvent.country)
+            
             .filter(LoginEvent.u_id == user_id,
                     LoginEvent.success.is_(True),
                     LoginEvent.country.isnot(None))
@@ -55,11 +65,7 @@ def risk_mode() -> str:
 
 
 def action_to_apply(result) -> str:
-    """
-    What a route should act on. Outside enforce mode, or if scoring failed, this is always
-    'allow', meaning the route behaves exactly as it did before the engine existed.
-    (A failed risk check fails OPEN, so an engine problem can never lock people out.)
-    """
+    """Given the result of evaluate_login, return the action to apply to this login attempt."""
     if result is None or risk_mode() != "enforce":
         return "allow"
     return result["policy_action"]
@@ -67,6 +73,11 @@ def action_to_apply(result) -> str:
 
 def record_login_event(user, method, *, success, known_device, trusted_device_id=None):
 
+    
+    ip = current_app.config.get("TEST_IP") or client_ip()
+    country, latitude, longitude = lookup_ip(ip)
+
+    
     mode = risk_mode()
     if mode == "off":
         return None
@@ -81,7 +92,7 @@ def record_login_event(user, method, *, success, known_device, trusted_device_id
             otp_requests=user.otp_resend_count or 0,
             two_factor_enabled=user.two_factor_enabled,
             login_hour=_local_hour(),
-            country=None,                       # set once the IP lookup exists
+            country=country,
             known_countries=_known_countries(user.user_id),
         )
     except Exception:
@@ -92,9 +103,10 @@ def record_login_event(user, method, *, success, known_device, trusted_device_id
     try:
         db.session.add(LoginEvent(
             u_id=user.user_id,
+            created_at=_local_now(),
             login_method=method,
             success=success,
-            ip_address=client_ip() or "unknown",
+            ip_address=ip or "unknown",
             trusted_device_id=trusted_device_id,
             features={**result["features"],
                       "model_score": result["model_score"],
@@ -104,6 +116,9 @@ def record_login_event(user, method, *, success, known_device, trusted_device_id
             floor_reasons=result["floor_reasons"],
             policy_action=result["policy_action"],
             enforced=enforced,
+            country=country,
+            latitude=latitude,
+            longitude=longitude,
             **_device_fields(),
         ))
         db.session.commit()
