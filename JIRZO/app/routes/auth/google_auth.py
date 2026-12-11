@@ -179,7 +179,7 @@ def google_callback():
             ).first()
 
             if not existing_user:
-                flash("No Jirzo account found with this email. Please register first.", "error")
+                flash("Something went wrong. Please try again.", "error")
                 return redirect(url_for("auth.login"))
 
             if OAuthIdentity.query.filter_by(user_id=existing_user.user_id, provider="google").first():
