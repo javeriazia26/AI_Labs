@@ -66,19 +66,7 @@
           <label class="form-label" for="bio">Bio</label>
           <textarea class="form-textarea" id="bio" name="bio" rows="4">{{ user.bio or '' }}</textarea>
         </div>
-        <div class="form-group">
-          <label class="form-label" for="skill-input">Skills</label>
-          <div class="skills-input-wrap" id="skills-wrap">
-            {% for skill in user.skills %}
-              <span class="skill-chip">
-                <span class="skill-chip-label">{{ skill.skill_name }}</span>
-                <input type="hidden" name="skills" value="{{ skill.skill_name }}">
-                <span class="chip-remove" role="button" aria-label="Remove {{ skill.skill_name }}">&times;</span>
-              </span>
-            {% endfor %}
-            <input type="text" id="skill-input" class="skill-text-input" placeholder="Type a skill and press Enter">
-          </div>
-        </div>
+
 
         <div class="profile-edit-actions">
           <button type="submit" class="btn-primary">Save Changes</button>

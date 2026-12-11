@@ -79,7 +79,7 @@
     var now = new Date();
     var y = new Date(now); y.setDate(now.getDate() - 1);
     if (d.toDateString() === now.toDateString())
-      return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
     if (d.toDateString() === y.toDateString()) return 'Yesterday';
     return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
   }

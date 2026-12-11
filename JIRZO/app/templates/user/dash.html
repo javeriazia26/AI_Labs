@@ -43,7 +43,7 @@
   {% else %}<tr><td colspan="7" class="m">No logins recorded yet.</td></tr>{% endfor %}</table></div></div>
 
 <div class="card" id="alerts"><h2 style="margin-bottom:10px">Alerts &amp; decision history</h2>
-  {% for a in alerts %}<div class="li"><span><span class="dot"></span>{{ a.n_title }}<br><span class="m sm">{{ a.n_des }}</span></span><span class="m sm">{{ a.n_time.strftime('%b %d, %H:%M') }}</span></div>{% else %}<p class="m sm">No alerts.</p>{% endfor %}</div>
+  {% for a in alerts %}<div class="li"><span><span class="dot"></span>{{ a.title }}<br><span class="m sm">{{ a.description }}</span></span><span class="m sm">{{ a.time }}</span></div>{% else %}<p class="m sm">No alerts.</p>{% endfor %}</div>
 
 <span id="chart-data" data-chart="{{ chart | tojson | forceescape }}" hidden></span>
 {% endblock %}
