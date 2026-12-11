@@ -1,273 +1,225 @@
-# Jirzo – Risk-Based Login Security
-
-Jirzo is a Flask web application that uses a hybrid approach to detect suspicious login activity. Instead of relying only on passwords and traditional authentication checks, it evaluates each login attempt using security rules and a machine-learning model.
-
-The risk engine considers factors such as unfamiliar devices, unusual login times, failed attempts, and login history. Based on the calculated risk, it decides whether to allow the login, request additional verification, flag the activity, or block access.
-
-**Project status: In progress**
-
-The risk engine, database schema, and login-event recording are implemented and tested. I'm currently integrating the engine with the application's authentication routes.
-
----
-
-## Contents
-
-1. What Jirzo Does
-2. How Login Risk Is Evaluated
-3. The Risk Engine
-4. Machine-Learning Model
-5. Dataset and Source
-6. How model is used
-7. Project Progress
-8. Limitations
-9. Security Notes
-
----
-
-## What Jirzo Does
-
-Jirzo includes the following authentication and security features:
-
-- Email and password registration and login, along with Google sign-in.
-- Email verification and password reset using one-time codes.
-- Account lockouts after repeated failed password attempts or excessive OTP requests.
-- Trusted-device management to recognize previously verified devices.
-- Authenticator-app-based two-factor authentication (TOTP).
-- A risk engine that evaluates login attempts and determines the appropriate security response.
-- Login-event tracking through the `login_events` table.
-- Audit logs for important account activities.
-- In-app security notifications and email alerts.
-
-The main goal is to add an additional layer of protection without making every login unnecessarily complicated.
-
----
-
-## How a Login Is Evaluated
-
-Every login attempt passes through the following checks:
-
-1. **Lockout check:** The system first checks whether the account has reached its failed-password or OTP request limit.
-2. **Floor rules:** Certain high-risk conditions automatically set a minimum security decision.
-3. **Risk scoring:** Different login signals contribute points to an overall risk score.
-4. **Machine-learning prediction:** The model provides a second opinion and can increase the risk level when necessary.
-5. **Security policy:** The final decision is converted into an action based on the user's two-factor authentication settings.
-6. **Event recording:** The login attempt and its evaluation results are saved in the database.
-
-The system always follows the most serious decision produced by the risk rules and model. Lockouts are handled separately and take priority.
-
-### Shadow Mode
-
-The engine initially runs in shadow mode. This means it evaluates and records login attempts, but its decisions do not affect the actual login process.
-
-Each event is saved with `enforced = false`. This makes it possible to review the engine's decisions against real application activity before allowing it to control authentication.
-
----
-
-## The Risk Engine
-
-The risk engine is located in `app/risk_engine/`. It combines account lockouts, predefined security rules, weighted risk scoring, and machine-learning predictions.
-
-### Lockouts and Rate Limiting
-
-| Rule | Limit | Result |
-|---|---|---|
-| Consecutive failed passwords | 5 | Account locked for one day |
-| OTP requests | 3 | Account locked |
-
-These checks run before risk scoring. If an account is locked, the machine-learning model is not called.
-
-### Floor Rules
-
-Some login conditions are serious enough to require additional attention, regardless of the calculated score.
-
-| Rule | Condition | Minimum decision |
-|---|---|---|
-| `impossible_travel` | Login locations change too quickly for realistic travel | `review` |
-| `new_country` | Login comes from a country not previously seen for the user | `review` |
-| `vpn_with_failed_login_and_otp` | VPN usage combined with a failed login and an OTP request | `review` |
-
-### Weighted Risk Scoring
-
-Each detected signal adds points to the login's risk score. The final score is capped at 100.
-
-| Signal | Points |
-|---|---:|
-| `new_device` | 25 |
-| `new_country` | 20 |
-| `impossible_travel` | 30 |
-| `unusual_hour` | 10 |
-| `failed_attempts` | 7 per attempt |
-| `otp_requests` | 5 per request |
-| `ip_is_vpn` | 12 |
-
-The score determines the initial security decision:
-
-| Risk Score | Decision |
-|---|---|
-| Below 30 | `allow` |
-| 30–59 | `step_up_mfa` |
-| 60–79 | `review` |
-| 80–100 | `block` |
-
-### Converting Decisions into Actions
-
-The final action also depends on whether the user has enabled two-factor authentication.
-
-| Decision | With 2FA | Without 2FA |
-|---|---|---|
-| `allow` (known device) | `allow` | `allow` |
-| `allow` (new device) | `require_totp` | `allow_and_alert` |
-| `step_up_mfa` | `require_totp` | `suggest_2fa` |
-| `review` | `allow_and_alert` (or `require_totp` on a new device) | `allow_and_alert` |
-| `block` or `locked` | `deny` | `deny` |
-
-For example, a user logging in from a new device with 2FA enabled may be asked to verify their identity using an authenticator code. If a login is flagged for review, the system can allow access while sending a security alert.
-
-### Engine Entry Point
-
-The authentication routes use a single function to evaluate login attempts:
-
-```python
-from app.risk_engine.engine import evaluate_login
-
-result = evaluate_login(
-    login_method="password",  # or "google"
-    known_device=True,
-    password_attempts=user.password_attempt,
-    otp_requests=user.otp_resend_count,
-    two_factor_enabled=user.two_factor_enabled,
-    login_hour=local_hour,
-    country=None,
-    known_countries=[],
-)
-```
-
-The function returns a consistent set of results, including the final decision, risk score, model score, triggered rules, feature values, and selected policy action.
-
-If the machine-learning model encounters an error, the exception is logged and the rule-based engine continues working independently. This prevents model-related issues from interrupting the login process.
-
----
-
-## Machine-Learning Model
-
-Jirzo uses a Decision Tree Classifier from scikit-learn as a second layer of login risk evaluation.
-
-The model does not replace the security rules. It works alongside them and can only increase the security requirements for a login. It cannot reduce an existing risk decision or override a lockout.
-
-### Model Features
-
-The deployed model uses four behavioural features. These features are calculated using the user's previous login history rather than future activity.
-
-| Feature | Description |
-|---|---|
-| `new_device` | Checks whether the browser and operating system combination has appeared in an earlier successful login. Browser and OS version numbers are ignored. A user's first login is not automatically considered a new-device event. |
-| `new_country` | Checks whether the country has appeared in the user's previous successful logins. |
-| `unusual_hour` | Identifies logins before 06:00 or from 23:00 onward. |
-| `failed_attempts` | Counts consecutive failed logins since the user's last successful login. |
-
-Logins with five or more failed attempts are excluded from model training because the application's lockout mechanism handles those cases separately.
-
-### Model Settings
-
-```python
+Jirzo --- Risk-Based Login Security
+Jirzo is a Flask application that adds a risk assessment layer to the login process. Instead of checking only whether a password is correct, it looks at signals such as unfamiliar devices, new login countries, unusual login times and repeated failed attempts.
+The project combines rule-based detection with a machine-learning model. Together, these components assess each login and produce a decision such as allow, request additional verification, flag for review or block.
+Jirzo also includes account security features such as email verification, Google sign-in, authenticator-based two-factor authentication and trusted-device management.
+Current default: The risk engine runs in shadow mode. It records and evaluates login attempts without enforcing its risk decisions.
+Features
+Authentication: Email/password registration and login, email verification, password reset and Google OAuth.
+Two-factor authentication: TOTP authenticator setup using a QR code, with verification before enabling 2FA.
+Device recognition: Trusted-device cookies and email-based review for unfamiliar devices.
+Risk assessment: Lockout rules, risk signals, weighted scoring and a decision-tree model.
+Login monitoring: Login history with IP address, approximate location, device and risk information.
+Security dashboard: Risk trends, recent login activity, trusted devices and security notifications.
+Account activity: Audit logging for important authentication and security events.
+How It Works
+Each login attempt passes through the authentication flow and, when applicable, the risk assessment engine.
+             Login Attempt
+                   |
+                   v
+           Check Account Lock
+                   |
+                   v
+            Verify Credentials
+                   |
+                   v
+          Check Email Verification
+                   |
+                   v
+          Evaluate Login Risk
+                   |
+          +--------+--------+
+          |                 |
+      Risk Rules       Decision Tree
+          |                 |
+          +--------+--------+
+                   |
+                   v
+           Save Login Event
+                   |
+                   v
+            Check Device
+                   |
+          +--------+--------+
+          |                 |
+      Known Device      New Device
+                            |
+                     Check 2FA Status
+                            |
+                 +----------+----------+
+                 |                     |
+               2FA On                2FA Off
+                 |                     |
+          Email Verification      Email Review Link
+The risk engine records the features it evaluated, the resulting decision and the action selected by the policy. In shadow mode, the decision is recorded but does not change the normal login experience.
+Risk Assessment Engine
+The risk engine lives in app/risk_engine/ and is kept separate from Flask routes and database operations. This makes its decision logic easier to test independently.
+Risk signals
+The rule-based engine uses several signals:
+Signal                 Points
+New device                 25 New country                20 Impossible travel          30 Unusual login hour         10 Failed attempts        7 each OTP requests           5 each VPN detected               12
+The score is capped at 100.
+Score      Decision
+Below 30   allow 30--59     step_up_mfa 60--79     review 80--100    block
+Some conditions also have minimum decisions, regardless of the weighted score. These include impossible travel, a previously unseen country and a combination of VPN activity, a failed login and an OTP request.
+Lockouts and policy
+Lockouts are handled before model evaluation:
+Five consecutive failed passwords result in a one-day account lock.
+Reaching the configured one-time-code request limit locks further verification requests.
+The policy then considers both the risk decision and whether the account has 2FA enabled. Depending on the result, it can allow the login, require TOTP, send an alert, suggest enabling 2FA or deny access.
+Operating modes
+Mode                               Behaviour
+shadow                           Scores and records login attempts without enforcing risk decisions.
+enforce                          Applies the action selected by the risk policy.
+off                              Disables risk scoring and event recording.
+The default mode is shadow.
+Machine Learning
+Jirzo uses a scikit-learn Decision Tree Classifier as a second opinion within the hybrid risk engine. It is an escalation layer; it does not lower a decision already made by the rules or override lockouts and floor rules.
+The deployed model uses four behavioural features, calculated from a user's earlier login activity:
+Feature                            Meaning
+new_device                       Browser and operating-system combination has not appeared in an earlier successful login.
+new_country                      Country has not appeared in an earlier successful login.
+unusual_hour                     Login occurs before 06:00 or from 23:00 onwards.
+failed_attempts                  Consecutive failed logins since the previous successful login.
+The model configuration is:
 DecisionTreeClassifier(
     max_depth=5,
     min_samples_leaf=50,
     random_state=42
 )
-```
+Rows with five or more failed attempts are excluded from training because the lockout rule handles those cases before the model is reached.
+Evaluation
+The model was evaluated using a user-based train/test split. A user's records were kept on one side of the split to avoid having the same user's login history in both training and testing data.
+Evaluation detail                    Value
+Sampled users                        6,138 Login records in sample             26,341 Training split                         60% Test split                             40% Test login records                  10,240 Confirmed takeovers in test set         58
+The test comparison:
+System        Flagged    Accuracy   Precision     Recall         F1   Takeovers caught
+Lockout          3.0%         ---        0.36       0.04        ---        0/58 rules only
+Rules alone      9.5%       70.5%        0.31       0.11       0.16       22/58
+Hybrid:         ---   69.5%    0.33   0.17   0.23   22/58 rules +
+model
+The hybrid system improves recall and F1 against the dataset's suspicious-login label. The rules and hybrid system both caught 22 of the 58 confirmed takeovers in this test set.
+Additional experiments compared models with more login-history features. These experiments helped guide the design, but the extended model is not the one currently deployed.
+Dataset
+The model was developed using the public Risk-Based Authentication (RBA) dataset.
+RBA dataset on Zenodo
+RBA dataset on GitHub
+Authors: Wiefling et al.
+The dataset contains login activity, login outcomes, country information, browser and operating-system details, and labels for attack-IP activity and confirmed account takeovers.
+The sample used for the model contains 26,341 login records from selected users. The training scripts build this sample from the original dataset.
+The raw IP address is deliberately not used as a model feature. The attack-IP label is itself based on IP information, so using the address could allow the model to memorise the information behind the label instead of learning login behaviour.
+IP and Location Information
+The application records the client IP address with login events and audit entries. It uses the local MaxMind GeoLite2 City database to look up an approximate country and coordinates.
+This information supports new-country detection, impossible-travel checks and the login history shown to users.
+IP-based locations are approximate. VPNs, mobile networks and relays may resolve to their exit point rather than the user's actual location. All timestamps are stored in UTC and displayed using the configured application time zone.
+Security Dashboard
+The signed-in dashboard gives users an overview of account activity, including:
+Current risk level and most recent login score.
+Login activity and risk trends.
+Flagged login attempts.
+Trusted devices and recently used IP addresses.
+Login locations, devices and decisions.
+Security notifications and account verification status.
+Screenshots
+Add screenshots of the main parts of the application here, such as the login page, security dashboard, login history, device management and 2FA settings.
+Tech Stack
+Area                        Technology
+Backend                     Python, Flask Database                    PostgreSQL (Neon) ORM and migrations          SQLAlchemy, Flask-Migrate Machine learning            scikit-learn Authentication              Flask authentication flow, Google OAuth Two-factor authentication   TOTP Geolocation                 MaxMind GeoLite2 City Frontend                    HTML, CSS, JavaScript, Jinja2 Testing                     pytest
+Project Structure
+run.py
+app/
+├── __init__.py
+├── models.py
+├── routes/
+│   ├── auth/
+│   └── user/
+├── services/
+│   ├── login_flow.py
+│   ├── device_service.py
+│   ├── geo_service.py
+│   ├── audit.py
+│   ├── otp_service.py
+│   ├── email_service.py
+│   ├── encryption_service.py
+│   └── authenticator_service.py
+└── risk_engine/
+    ├── rules.py
+    ├── features.py
+    ├── model.py
+    ├── policy.py
+    ├── engine.py
+    ├── model.joblib
+    └── tests/
+templates/
+static/
+migrations/
+build_sample.py
+train_rba.py
+evaluate_rba.py
+train_compare.py
+Getting Started
+Requirements
+Python 3.12
+PostgreSQL database
+SMTP account
+Google OAuth credentials
+MaxMind GeoLite2 City database
+1. Clone the repository
+git clone <your-repository-url>
+cd Jirzo
+2. Create and activate a virtual environment
+python -m venv .venv
+Windows:
+.venv\Scripts\activate
+3. Install dependencies
+pip install -r requirements.txt
+4. Configure environment variables
+Create a .env file in the project root:
+SECRET_KEY=
+DATABASE_URL=
 
-The deployed model uses the original class distribution of the training data. It does not use class weighting (`class_weight="balanced"`).
+HASH_KEY=
+ENCRYPTION_KEY=
 
-## Dataset and Source
+MAIL_SERVER=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=
+MAIL_PASSWORD=
 
-Jirzo's machine-learning model is trained using the publicly available **Risk-Based Authentication (RBA) Login Dataset**. It contains real-world login activity collected from a large online service in Norway.
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
 
-The dataset was obtained from the following sources:
-
-- **GitHub Repository:** https://github.com/das-group/rba-dataset
-- **Zenodo Record:** https://zenodo.org/record/6782156
-- **Version:** 1.0.0
-- **Published:** 30 June 2022
-- **Authors:** Wiefling et al.
-
-The dataset contains approximately 31.2 million login attempts, including failed logins, known attack-IP activity, and confirmed account takeovers.
-
-For Jirzo, I created a smaller training sample from the original dataset rather than training directly on all available records. The sample contains login histories from three groups of users:
-
-- 138 users with confirmed account takeovers.
-- 3,000 users with login activity involving attack IPs.
-- 3,000 users with neither of these indicators.
-
-This resulted in a sample of 26,341 login attempts. Each selected user's complete login history was retained to calculate behavioural features based on previous activity.
-
-The dataset was divided into training and testing sets by user (60% training and 40% testing). This ensures that login records belonging to the same user do not appear in both sets.
-
-The original dataset is used for model training and evaluation. Its IP addresses are not used as model inputs because the attack-IP label is itself based on IP information. Using those addresses could allow the model to learn the label directly rather than identify suspicious login behaviour.
-
-The dataset and generated sample files are not included in the project repository. Follow the instructions in [Rebuilding the Model](#rebuilding-the-model) to prepare the training data.
-
-
-### How the Model Is Used
-
-The model works as a second opinion alongside the rule-based engine. If the rules return `allow` but the model score is 40 or higher, the decision is increased to `step_up_mfa`.
-
-The model can only increase the security level. It cannot lower a decision made by the rules or override an account lockout.
-
-The threshold of 40 was selected using the model's evaluation results on the held-out test users.
-
-## Model Results
-
-Evaluated on 10,240 logins from held-out test users (25.9% suspicious, 58 confirmed account takeovers).
-
-| System | Accuracy | Precision | Recall | F1 | Takeovers caught (of 58) |
-|---|---|---|---|---|---|
-| Rules alone | 70.5% | 0.31 | 0.11 | 0.16 | 22 |
-| Model alone (cutoff 40) | 73.3% | 0.38 | 0.08 | 0.13 | 8 |
-| Rules + model (deployed) | 69.5% | 0.33 | 0.17 | 0.23 | 22 |
-
-A system that labels every login as normal scores 74.1% accuracy on this test set, so precision, recall, and F1 are the more informative measures. Adding the model to the rules raised F1 from 0.16 to 0.23. The model raised 428 logins beyond the rules, and 161 of them were suspicious.
-
-## Project Progress
-
-| Component | Status |
-|---|---|
-| Risk engine and automated tests | Completed |
-| Model training and evaluation | Completed |
-| PostgreSQL database schema on Neon | Completed |
-| Login-event recording and database verification | Completed |
-| Password login integration | In progress |
-| Google sign-in integration | In progress |
-| Shared audit logging service | In progress |
-| New-device confirmation without 2FA | Planned |
-| IP geolocation | Planned |
-| VPN detection | Planned |
-| Enforcing risk-engine decisions | Planned |
-| Retraining with application login data | Planned |
-
-The current focus is connecting the risk engine to both authentication methods and reviewing its decisions in shadow mode before enabling enforcement.
-
----
-
-## Limitations
-
-There are a few limitations to the current implementation:
-
-- The model is trained on a public dataset from a single online service. Its performance on that dataset does not guarantee the same results in Jirzo.
-- The training label combines attack-IP activity and confirmed account takeovers. These are not necessarily the same type of suspicious behaviour.
-- The test set contains only 58 confirmed account takeovers, so takeover detection results should be interpreted carefully.
-- The deployed model uses four behavioural features. Most of the current protection comes from the rule-based engine.
-- Country changes, impossible travel, and VPN detection depend on IP geolocation and VPN detection services that have not yet been integrated.
-- The application uses trusted-device cookies to identify new devices, while the training dataset identifies devices using browser and operating-system history.
-- Login-hour detection currently uses one configured application timezone rather than an individually configured timezone for each user.
-
----
-
-## Security Notes
-
-- Passwords are stored as hashes.
-- OTP values are hashed before being stored.
-- Phone numbers and TOTP secrets are encrypted.
-- Account lockouts, device verification, and audit logging operate independently of the machine-learning model.
-- Environment variables and sensitive credentials are kept outside the repository.
-- The dataset, generated sample files, and intermediate model files are not included in the repository.
+APP_TIMEZONE=Asia/Karachi
+RISK_MODE=shadow
+GEOIP_DB_PATH=GeoLite2-City.mmdb
+Use a Gmail app password for MAIL_PASSWORD. Install tzdata on Windows if required for time-zone support.
+Download the GeoLite2 City database separately and set GEOIP_DB_PATH to its location.
+5. Apply database migrations
+flask db upgrade
+6. Run the application
+python run.py
+For Google sign-in, add the following callback URL to the authorised redirect URIs in your Google OAuth client:
+<your-domain>/login/google/callback
+Training the Model
+To rebuild the training sample and model:
+python build_sample.py
+python train_rba.py
+python evaluate_rba.py
+The sample-building script reads the downloaded RBA dataset and creates rba_sample_features.csv. The training script saves the newly trained model as model_new.joblib.
+To use the new model, copy it to:
+app/risk_engine/model.joblib
+Keep the scikit-learn version consistent between training and application environments. The dataset archive, generated sample and intermediate model files are not included in the repository.
+Tests
+Run the risk-engine tests with:
+python -m pytest app/risk_engine/tests -v
+The tests cover lockouts, risk rules, feature generation, policy decisions and engine behaviour, including the rule that a locked login must not reach the model.
+Future Improvements
+Review shadow-mode results before enabling enforcement.
+Add VPN detection.
+Add backup codes for authenticator-based 2FA.
+Add rate limiting by IP address.
+Support approval of new devices from an already trusted device.
+Move email processing to background jobs.
+Explore retraining with login data collected by the application.
+Security
+Keep credentials and private data out of version control. Do not commit .env, OAuth secrets, database credentials, the RBA dataset archive, generated training files or the GeoLite2 database.
+Jirzo brings together authentication, device recognition, rule-based checks and machine learning to explore a more context-aware approach to login security.
