@@ -105,7 +105,18 @@
         </div>
         <div class="security-row-action">
           {% if user.two_factor_enabled %}
-            <span class="badge-enabled">Enabled</span>
+        </br>  
+          <span class="badge-enabled">Enabled</span>
+           
+            <div style="display:flex; align-items:center; gap:12px;">
+              <!-- your existing green Enabled badge stays here, unchanged -->
+              </br></br>  
+              <p style="margin:0; font-size:13px; color:#8b8fa3; white-space:nowrap;">
+                  Don't need it anymore?
+                  <a href="{{ url_for('settings.enable_2fa', disable=1) }}"
+                    style="color:#f04438; text-decoration:none; font-weight:500; margin-left:4px;">Disable 2FA</a>
+                </p>
+            </div>
           {% else %}
             <a href="{{ url_for('settings.enable_2fa') }}" class="btn-primary">Enable 2FA</a>
           {% endif %}

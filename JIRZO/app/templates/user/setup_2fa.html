@@ -25,43 +25,52 @@
 
   <div class="tf-card">
 
+
+
 {% if user.two_factor_enabled %}
 
-    <!-- DISABLE -->
     <h1 class="tf-title">Two-factor authentication (2FA)</h1>
 
     <div class="tf-body">
 
       <span class="tf-status">&#10003; Enabled</span>
 
-      <h2 class="tf-heading">Disable two-factor authentication</h2>
-      <p class="tf-desc">
-        Your account is protected by an authenticator app. Turning 2FA off makes your
-        account less secure. To confirm it's you, enter a current code from your
-        authenticator app.
-      </p>
+      {% if request.args.get('disable') %}
 
-      <form method="POST" action="{{ url_for('settings.disable_2fa') }}">
-        {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
-        <label class="tf-label" for="code">Code from the app</label>
-        <input
-          class="form-input tf-input"
-          type="text"
-          name="code"
-          id="code"
-          inputmode="numeric"
-          autocomplete="one-time-code"
-          maxlength="6"
-          placeholder="XXXXXX"
-          autofocus
-          required
-        >
+        <!-- STEP 2: user clicked the link, show the confirm form -->
+        <h2 class="tf-heading">Disable two-factor authentication</h2>
+        <p class="tf-desc">
+          Turning 2FA off makes your account less secure. To confirm it's you,
+          enter a current code from your authenticator app.
+        </p>
+
+        <form method="POST" action="{{ url_for('settings.disable_2fa') }}">
+          {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+          <label class="tf-label" for="code">Code from the app</label>
+          <input class="form-input tf-input" type="text" name="code" id="code"
+                 inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                 placeholder="XXXXXX" autofocus required>
+
+          <div class="tf-footer">
+            <a href="{{ request.path }}" class="tf-cancel">Keep 2FA on</a>
+            <button type="submit" class="tf-continue tf-danger">Disable 2FA</button>
+          </div>
+        </form>
+
+      {% else %}
+
+        <!-- STEP 1: just the status, plus a link -->
+        <p class="tf-desc">
+          Your account is protected by an authenticator app. You'll be asked for a
+          code from the app each time you sign in.
+        </p>
 
         <div class="tf-footer">
-          <a href="{{ url_for('settings.settings', tab='security') }}" class="tf-cancel">Keep 2FA on</a>
-          <button type="submit" class="tf-continue tf-danger">Disable 2FA</button>
+          <a href="{{ url_for('settings.settings', tab='security') }}" class="tf-cancel">Back to settings</a>
+          <a href="{{ request.path }}?disable=1" class="tf-continue tf-danger">Disable 2FA</a>
         </div>
-      </form>
+
+      {% endif %}
 
     </div>
 
