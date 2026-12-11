@@ -269,7 +269,7 @@ def logout():
     session.clear()
 
     audit_log_action("logout", "credential", user_id=user_id, username=username)
-    
+    flash("You have been logged out.", "error")
     response = redirect(url_for('auth.login'))
     response.delete_cookie('session', path='/')   # force the browser to drop it
     return response
