@@ -10,12 +10,12 @@
   <div class="auth-wrap">
 
     <div class="auth-brand" aria-label="Jirzo brand">
-      <img class="auth-logo" src="{{ url_for('static', filename='images/image.png') }}" alt="Jirzo logo">
+      <img class="auth-logo" src="{{ url_for('static', filename='images/logo.png') }}" alt="Jirzo logo">
     </div>
 
     <div class="auth-card">
       <div class="auth-title">Welcome back</div>
-      <div class="auth-subtitle">Sign in to continue to your workspace.</div>
+      <div class="auth-subtitle">Sign in to continue.</div>
 
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
