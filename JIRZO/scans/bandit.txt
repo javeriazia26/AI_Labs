@@ -1,0 +1,569 @@
+Run started:2026-12-21 21:10:16.479632+00:00
+
+Test results:
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:30:4
+29	def test_five_failed_passwords_locks():
+30	    assert score_login(make(failed_attempts=5))["decision"] == "locked"
+31	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:34:4
+33	def test_four_failed_passwords_does_not_lock():
+34	    assert score_login(make(failed_attempts=4))["decision"] != "locked"
+35	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:38:4
+37	def test_three_otp_requests_locks():
+38	    assert score_login(make(otp_requests=3))["decision"] == "locked"
+39	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:42:4
+41	def test_two_otp_requests_does_not_lock():
+42	    assert score_login(make(otp_requests=2))["decision"] != "locked"
+43	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:48:4
+47	                              unusual_hour=1, ip_is_vpn=1, failed_attempts=5))
+48	    assert result["decision"] == "locked"
+49	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:54:4
+53	    result = engine.score_login(make(failed_attempts=5))
+54	    assert result["decision"] == "locked"
+55	    assert result["rule_score"] is None
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:55:4
+54	    assert result["decision"] == "locked"
+55	    assert result["rule_score"] is None
+56	    assert result["breakdown"] == {}
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:56:4
+55	    assert result["rule_score"] is None
+56	    assert result["breakdown"] == {}
+57	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:67:4
+66	    result = engine.score_login(make(failed_attempts=5))
+67	    assert result["decision"] == "locked"
+68	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:75:4
+74	    result = score_login(make(new_country=1))
+75	    assert at_least(result["decision"], "review")
+76	    assert "new_country" in result["floor_reasons"]
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:76:4
+75	    assert at_least(result["decision"], "review")
+76	    assert "new_country" in result["floor_reasons"]
+77	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:81:4
+80	    result = score_login(make(impossible_travel=1))
+81	    assert at_least(result["decision"], "review")
+82	    assert "impossible_travel" in result["floor_reasons"]
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:82:4
+81	    assert at_least(result["decision"], "review")
+82	    assert "impossible_travel" in result["floor_reasons"]
+83	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:87:4
+86	    result = score_login(make(ip_is_vpn=1, failed_attempts=1, otp_requests=1))
+87	    assert at_least(result["decision"], "review")
+88	    assert "vpn_with_failed_login_and_otp" in result["floor_reasons"]
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:88:4
+87	    assert at_least(result["decision"], "review")
+88	    assert "vpn_with_failed_login_and_otp" in result["floor_reasons"]
+89	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:96:4
+95	    result = score_login(make(ip_is_vpn=1))
+96	    assert result["floor_reasons"] == []
+97	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:101:4
+100	    result = score_login(make(failed_attempts=1, otp_requests=1))
+101	    assert result["floor_reasons"] == []
+102	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:108:4
+107	    result = score_login(make(new_device=1))
+108	    assert result["floor_reasons"] == []
+109	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:116:4
+115	    result = score_login(make())
+116	    assert result["decision"] == "allow"
+117	    assert result["source"] == "points"
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_engine.py:117:4
+116	    assert result["decision"] == "allow"
+117	    assert result["source"] == "points"
+118	    
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:25:4
+24	    f = build(login_method="google", password_attempts=4, otp_requests=2)
+25	    assert f["failed_attempts"] == 0
+26	    assert f["otp_requests"] == 0
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:26:4
+25	    assert f["failed_attempts"] == 0
+26	    assert f["otp_requests"] == 0
+27	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:31:4
+30	    f = build(login_method="password", password_attempts=4, otp_requests=2)
+31	    assert f["failed_attempts"] == 4
+32	    assert f["otp_requests"] == 2
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:32:4
+31	    assert f["failed_attempts"] == 4
+32	    assert f["otp_requests"] == 2
+33	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:36:4
+35	def test_login_method_is_kept_in_the_result():
+36	    assert build(login_method="google")["login_method"] == "google"
+37	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:41:4
+40	def test_known_device_is_not_new():
+41	    assert build(known_device=True)["new_device"] == 0
+42	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:45:4
+44	def test_unknown_device_is_new():
+45	    assert build(known_device=False)["new_device"] == 1
+46	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:50:4
+49	def test_known_country_is_not_new():
+50	    assert build(country="PK", known_countries=["PK", "AE"])["new_country"] == 0
+51	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:54:4
+53	def test_unseen_country_is_new():
+54	    assert build(country="US", known_countries=["PK"])["new_country"] == 1
+55	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:58:4
+57	def test_first_login_with_no_history_is_not_flagged():
+58	    assert build(country="PK", known_countries=[])["new_country"] == 0
+59	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:62:4
+61	def test_unknown_country_lookup_is_not_flagged():
+62	    assert build(country=None, known_countries=["PK"])["new_country"] == 0
+63	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:67:4
+66	def test_afternoon_is_not_unusual():
+67	    assert build(login_hour=14)["unusual_hour"] == 0
+68	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:71:4
+70	def test_3am_is_unusual():
+71	    assert build(login_hour=3)["unusual_hour"] == 1
+72	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:75:4
+74	def test_hour_boundaries():
+75	    assert build(login_hour=5)["unusual_hour"] == 1    # still night
+76	    assert build(login_hour=6)["unusual_hour"] == 0    # morning starts
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:76:4
+75	    assert build(login_hour=5)["unusual_hour"] == 1    # still night
+76	    assert build(login_hour=6)["unusual_hour"] == 0    # morning starts
+77	    assert build(login_hour=22)["unusual_hour"] == 0   # still evening
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:77:4
+76	    assert build(login_hour=6)["unusual_hour"] == 0    # morning starts
+77	    assert build(login_hour=22)["unusual_hour"] == 0   # still evening
+78	    assert build(login_hour=23)["unusual_hour"] == 1   # night starts
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:78:4
+77	    assert build(login_hour=22)["unusual_hour"] == 0   # still evening
+78	    assert build(login_hour=23)["unusual_hour"] == 1   # night starts
+79	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:84:4
+83	    f = build(ip_is_vpn=True, impossible_travel=True)
+84	    assert f["ip_is_vpn"] == 1
+85	    assert f["impossible_travel"] == 1
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:85:4
+84	    assert f["ip_is_vpn"] == 1
+85	    assert f["impossible_travel"] == 1
+86	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:90:4
+89	    f = build()
+90	    assert f["ip_is_vpn"] == 0
+91	    assert f["impossible_travel"] == 0
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:91:4
+90	    assert f["ip_is_vpn"] == 0
+91	    assert f["impossible_travel"] == 0
+92	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:98:8
+97	    for name in MODEL_FEATURES:
+98	        assert name in f
+99	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_features.py:104:8
+103	    for name in MODEL_FEATURES:
+104	        assert isinstance(f[name], int)
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_policy.py:16:4
+15	    # review = unusual but not certain: flag and notify, no code requested
+16	    assert apply_policy("review", login(), True) == "allow_and_alert"
+17	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_policy.py:20:4
+19	def test_2fa_user_review_on_new_device_still_requires_totp():
+20	    assert apply_policy("review", login(new_device=1), True) == "require_totp"
+21	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_policy.py:24:4
+23	def test_2fa_user_step_up_requires_totp():
+24	    assert apply_policy("step_up_mfa", login(), True) == "require_totp"
+25	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_policy.py:28:4
+27	def test_2fa_user_new_device_requires_totp_even_if_allowed():
+28	    assert apply_policy("allow", login(new_device=1), True) == "require_totp"
+29	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_policy.py:32:4
+31	def test_2fa_user_known_device_allow_goes_through():
+32	    assert apply_policy("allow", login(), True) == "allow"
+33	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_policy.py:37:4
+36	def test_no_2fa_review_is_allowed_with_alert():
+37	    assert apply_policy("review", login(), False) == "allow_and_alert"
+38	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_policy.py:41:4
+40	def test_no_2fa_new_device_alerts_even_if_allowed():
+41	    assert apply_policy("allow", login(new_device=1), False) == "allow_and_alert"
+42	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_policy.py:45:4
+44	def test_no_2fa_clean_login_is_allowed_silently():
+45	    assert apply_policy("allow", login(), False) == "allow"
+46	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_policy.py:50:4
+49	def test_block_is_denied_with_2fa():
+50	    assert apply_policy("block", login(), True) == "deny"
+51	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_policy.py:54:4
+53	def test_block_is_denied_without_2fa():
+54	    assert apply_policy("block", login(), False) == "deny"
+55	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_policy.py:58:4
+57	def test_locked_is_denied_with_2fa():
+58	    assert apply_policy("locked", login(), True) == "deny"
+59	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: app\risk_engine\tests\test_policy.py:62:4
+61	def test_locked_is_denied_without_2fa():
+62	    assert apply_policy("locked", login(), False) == "deny"
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 2384
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 55
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 55
+Files skipped (0):
